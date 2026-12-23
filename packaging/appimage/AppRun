@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+appDirectory=${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
+
+gstreamerPluginDirectory="$appDirectory/usr/lib/gstreamer-1.0"
+gstreamerScanner="$appDirectory/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
+
+export GST_PLUGIN_PATH_1_0="$gstreamerPluginDirectory${GST_PLUGIN_PATH_1_0:+:$GST_PLUGIN_PATH_1_0}"
+export GST_PLUGIN_SCANNER_1_0="$gstreamerScanner"
+
+exec "$appDirectory/usr/bin/opentv-viewer" "$@"

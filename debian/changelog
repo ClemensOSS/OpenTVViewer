@@ -1,0 +1,232 @@
+opentvviewer (0.5.2) trixie; urgency=medium
+
+  * Scroll while dragging channels or audio preferences near list edges.
+  * Simplify bouquet icons and distinguish channels with identical names.
+  * Update third-party notices and ship the libplacebo integration headers.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Wed, 23 Dec 2026 16:07:40 +0100
+
+opentvviewer (0.5.1) unstable; urgency=medium
+
+  * Select and move the channel under the pointer after scrolling in the
+    Bouquet Editor.
+  * Keep personal bouquets and staged changes safe when updating or removing
+    stream sources. Roll back changes if saving the bouquets fails.
+  * Remember a channel from a remaining viewer window when another closes.
+  * Keep the full timeshift buffer on a linear seek bar and reserve the last
+    ten pixels for returning to live playback.
+  * Update the project repository and maintainer contact.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Mon, 14 Dec 2026 17:19:10 +0100
+
+opentvviewer (0.5.0) unstable; urgency=medium
+
+  * Network streams: Channel Search has a Network Streams tab that imports
+    the bouquets of an Enigma2 receiver (read through OpenWebif) or an
+    M3U/M3U8 playlist as channels of their own. Each stream is opened once
+    during the import to store its PIDs, so switching to these channels
+    starts at once; channels are updated while they play and rescanned when
+    their streams changed. Stream channels play, timeshift and record like
+    satellite channels without a local tuner; the receiver descrambles them.
+    Each imported bouquet can become a bouquet, which a new import updates.
+  * Bouquet icons can be a built-in symbol (shapes, numbers, pictures) or a
+    short text of up to three characters, besides an image file.
+  * The Favourites menu shows the star in the icon column, in line with the
+    bouquets' icons and numbers.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Thu, 19 Nov 2026 20:00:00 +0100
+
+opentvviewer (0.4.0) unstable; urgency=medium
+
+  * Bouquets: besides the Favourites list, any number of named channel lists,
+    each with an optional icon (PNG or SVG). The Bouquet Editor replaces the
+    Favourites Editor; it edits Favourites and the bouquets, and picks a
+    bouquet's channels from Favourites or from all channels.
+  * The channel pane has tabs at its bottom: Favourites, one per bouquet (its
+    icon or number) and All channels. Every tab shows the favourite numbers,
+    and + and - step through the open bouquet. The Favourites menu offers
+    Favourites and each bouquet as submenus.
+  * A Channel pane settings page gathers showing the pane, its tabs, the tab
+    it opens with, the search field, numbering and wrapping at the ends.
+  * Tuners can share a cable through a splitter or follow another tuner's
+    setup, and can use Unicable (EN 50494) or JESS (EN 50607) with their own
+    user band. The Tuners settings page shows every tuner with a summary of
+    its setup and explains each choice.
+  * All translations were reviewed and completed in German, Spanish, French
+    and Dutch.
+  * The favourites file moves to a new format; older versions cannot read
+    it. Favourites from before are kept as the Favourites list.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Wed, 18 Nov 2026 20:31:13 +0100
+
+opentvviewer (0.3.3) unstable; urgency=medium
+
+  * Recordings show their full length as soon as they open, and seeking
+    anywhere in them is instant, also in very long recordings.
+  * After a seek in a recording or the timeshift buffer, picture and sound
+    resume together within about a third of a second (FFmpeg) or a sixth
+    of a second (GStreamer), instead of after one to two seconds.
+  * Dragging the timeshift handle to the right end returns to live, as the
+    Live button does.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Mon, 16 Nov 2026 22:01:06 +0100
+
+opentvviewer (0.3.2) unstable; urgency=medium
+
+  * Media files open from file managers: OpenTVViewer appears under "Open
+    With" for transport streams, video and audio files and can be made the
+    default application, for example for .ts recordings. Several files open
+    in one window each, also in a viewer that is already running.
+  * New logo: a white TV on flat mint, installed in every icon size and as a
+    scalable icon.
+  * Each window's on-screen display only reacts to its own channel changes.
+  * While a file plays, the on-screen display shows the file instead of the
+    live programme guide: the recorded programme, channel and recording time
+    with the play position; File Details adds the description.
+  * Leaving a file no longer switches the window back to file mode for a
+    moment.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Mon, 16 Nov 2026 21:20:15 +0100
+
+opentvviewer (0.3.1) unstable; urgency=medium
+
+  * Exit works again and closes only its own window; closing the last window
+    quits, after asking while recordings run.
+  * Opening a viewer window pauses the video of the other windows much
+    shorter: the settings, editor, channel search and videotext windows and
+    the context menu are created when first used.
+  * The hidden playback diagnostics overlay no longer rebuilds its rows every
+    second in every window.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 15 Nov 2026 21:52:01 +0100
+
+opentvviewer (0.3.0) unstable; urgency=medium
+
+  * Recordings keep running when their window changes channel, plays a file,
+    stops or closes; only quitting asks. A recording starts at the next
+    picture a decoder can start from.
+  * A channel switch is never refused: without a free tuner the window shows
+    a black picture with a notice and starts on its own when a tuner becomes
+    free, first come, first served. Zapping within a transponder keeps the
+    tuner.
+  * Several windows (and recordings) can show the same encrypted channel; it
+    is descrambled once over one OSCam connection.
+  * Live playback restarts after a backend error, a full input buffer, a lost
+    tuner or a tuner that stops delivering data, and only stops after
+    repeated failures. Changing channels cancels tuning that has not locked.
+  * FFmpeg backend: video keeps playing when audio stops; the audio output
+    follows a new default device or reopens after an error; audio and video
+    stay in step over long sessions; streams and files without audio play.
+  * Changing playback settings keeps a playing file at its position, and a
+    paused picture no longer freezes after a timeshift setting change.
+    Channel changes no longer wait for a timeshift range being saved.
+  * Timeshift and recordings handle broadcaster timestamp resets; seek
+    points match the video codec; subtitles stay in time after the 33-bit
+    timestamp wrap.
+  * Selecting the current channel again returns from a file or starts it
+    after Stop. A channel search waits until every window has released its
+    tuner.
+  * Smaller fixes: tuner sharing after a wait, thread-safety fixes, the launch
+    socket moved to the private runtime directory, a notice when a recording
+    would contain the whole transponder, debounced volume saving.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 15 Nov 2026 21:18:05 +0100
+
+opentvviewer (0.2.1) unstable; urgency=medium
+
+  * Play recordings that keep other services' programme tables: the recorded
+    service is chosen by the streams that actually carry data, instead of
+    the first programme whose table happens to come first.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sat, 14 Nov 2026 19:45:00 +0100
+
+opentvviewer (0.2.0) unstable; urgency=medium
+
+  * Pause and resume timeshift playback from the bottom bar, Space or the
+    Playback menu, in both playback backends.
+  * Record live TV with the record button (R) and save a chosen part of the
+    timeshift buffer, preselecting the current programme. Recordings go to a
+    configurable folder (default ~/Videos/OpenTVViewer) as MPEG-TS or,
+    remuxed without re-encoding, Matroska, with an optional JSON metadata
+    file.
+  * Play recordings and other audio and video files: File -> Open Media File,
+    drag and drop onto the viewer, or a file on the command line, with the
+    same pause, seek and audio-track controls.
+  * Open several viewer windows in one process (Ctrl+N, or start the viewer
+    again). Tuners are shared first come, first served; windows on the same
+    transponder share one tuner, unreceivable channels are dimmed, and an
+    on-screen message explains when no tuner is free. New windows start on
+    the next receivable favourite.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sat, 14 Nov 2026 18:57:30 +0100
+
+opentvviewer (0.1.3) unstable; urgency=medium
+
+  * Fix intermittent GStreamer audio stutter after channel changes by
+    timestamping live input on arrival.
+  * Fix GStreamer video freezing after timeshift seeks.
+  * Keep FFmpeg audio and video in sync after descrambling outages.
+  * Continue DVB capture after DVR buffer overflows instead of stopping.
+  * Store only the playing service in timeshift and stop emptying the cache
+    under memory pressure.
+  * Follow 4:3/16:9 aspect changes for subtitles and overlays.
+  * Add missing runtime dependencies (gstreamer1.0-gl) and drop the unused
+    QtCore QML import.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sat, 14 Nov 2026 14:25:34 +0100
+
+opentvviewer (0.1.2) unstable; urgency=medium
+
+  * Show compact current and next programme tooltips across channel rows
+    in the favourites pane, all-channel list, Channel Editor, and Favourites
+    menus, including the right-click menu.
+  * Refresh hovered programme information as cached EPG data changes.
+  * Install the GStreamer deinterlace plugin for clean-build tests.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 04 Oct 2026 14:25:00 +0200
+
+opentvviewer (0.1.1) unstable; urgency=medium
+
+  * Add selectable DVB and teletext subtitles with automatic per-channel
+    preferences and configurable text, bitmap, and background presentation.
+  * Scale subtitles and programme overlays with the video viewport.
+  * Add cached interactive videotext in OSD and separate-window modes, with
+    keyboard, history, clickable page links, and persistent transparency.
+  * Add direct favourite-number and adjacent-channel keyboard selection.
+  * Install complete third-party notices and generate exact AppImage package
+    copyright and licence records.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sun, 16 Aug 2026 16:10:31 +0200
+
+opentvviewer (0.1.0) unstable; urgency=medium
+
+  * Initial native package.
+  * Add tuner-aware range and single-transponder channel search.
+  * Add a persistent, sortable channel-list window with staged channel deletion.
+  * Apply tuner, DiSEqC, and channel-list changes explicitly with discard prompts.
+  * Add an ordered favourites list, editor, viewer filtering, and persistent search settings.
+  * Stage favourites reordering and removal until Apply, with Restore and close confirmation.
+  * Add shared active-channel highlighting and star-based favourite toggles.
+  * Limit replacement scans to the selected satellite and select the first favourite at startup.
+  * Add initial GStreamer clear-channel playback with automatic tuner selection.
+  * Add automatic YADIF deinterlacing and playback diagnostics.
+  * Enable audio output with persistent mouse-wheel volume control.
+  * Start audio-only radio services without waiting for a video stream.
+  * Cache complete PMT stream metadata without changing the Enigma2 lamedb format.
+  * Make the edge-activated favourites pane available in full-screen mode.
+  * Add selectable native FFmpeg playback with Qt video and audio output.
+  * Add global audio format/language ordering with staged per-channel overrides.
+  * Inventory audio preferences across the full channel list, with an optional
+    Favourites-only view and explicit cached-metadata coverage.
+  * Switch live audio tracks from the Playback menu.
+  * Keep GStreamer on its stable single-decoder path and restart only its
+    playback pipeline for track changes.
+  * Enlarge the playback-backend selector.
+  * Add Start/Stop and Restart playback commands.
+  * Overlay the menu bar in full-screen and resizable player-only modes, with
+    pinning and decoded-video aspect matching.
+  * Refresh validated channel metadata while watching unless disabled.
+  * Preserve temporarily unavailable services during channel searches.
+  * Stop viewer playback before channel search acquires the selected tuner.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Mon, 27 Jul 2026 23:38:00 +0200

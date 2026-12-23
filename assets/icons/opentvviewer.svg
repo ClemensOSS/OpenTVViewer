@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>OpenTVViewer</title>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#1FAE88"/>
+  <path d="M64 38 L48 20 M64 38 L81 21" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="48" cy="20" r="5" fill="#FFFFFF"/>
+  <circle cx="81" cy="21" r="5" fill="#FFFFFF"/>
+  <rect x="22" y="36" width="84" height="56" rx="12" fill="#FFFFFF"/>
+  <path d="M57 52 L75 64 L57 76 Z" fill="#1FAE88" stroke="#1FAE88" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M64 92 V99 M48 101 H80" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+</svg>

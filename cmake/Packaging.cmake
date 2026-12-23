@@ -1,0 +1,42 @@
+set(CPACK_PACKAGE_NAME "opentvviewer")
+set(CPACK_PACKAGE_VENDOR "OpenTV-Viewer Developers")
+set(CPACK_PACKAGE_CONTACT "OpenTV-Viewer Developers")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Cross-platform digital television viewer")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
+set(CPACK_GENERATOR "DEB")
+set(CPACK_DEBIAN_PACKAGE_SECTION "video")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+
+# Runtime-loaded QML, SQL and GStreamer plugins are invisible to shlibdeps.
+# Keep their dependencies consistent with the native Debian package.
+set(debianControl "${CMAKE_SOURCE_DIR}/debian/control")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${debianControl}")
+file(STRINGS "${debianControl}" debianControlLines)
+
+# Read one comma-separated relationship field of the binary package.
+function(opentv_read_debian_field field result)
+	set(values)
+	set(reading FALSE)
+	foreach(line IN LISTS debianControlLines)
+		if(line STREQUAL "${field}:")
+			set(reading TRUE)
+		elseif(reading)
+			if(NOT line MATCHES "^[ \t]")
+				break()
+			endif()
+			string(STRIP "${line}" value)
+			string(REGEX REPLACE ",$" "" value "${value}")
+			if(NOT value MATCHES "^\\$\\{")
+				list(APPEND values "${value}")
+			endif()
+		endif()
+	endforeach()
+	list(JOIN values ", " joined)
+	set(${result} "${joined}" PARENT_SCOPE)
+endfunction()
+
+opentv_read_debian_field(Depends CPACK_DEBIAN_PACKAGE_DEPENDS)
+opentv_read_debian_field(Recommends CPACK_DEBIAN_PACKAGE_RECOMMENDS)
+
+include(CPack)

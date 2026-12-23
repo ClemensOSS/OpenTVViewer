@@ -1,0 +1,4 @@
+tar-ignore = .git
+tar-ignore = build
+tar-ignore = out
+tar-ignore = docs/screenshots/viewer.png

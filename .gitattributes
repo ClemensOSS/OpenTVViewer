@@ -1,0 +1,6 @@
+# The live broadcast frame is for the private README only.
+docs/screenshots/viewer.png export-ignore
+# Omit internal working notes from the public source package.
+AGENTS.md export-ignore
+fable_review.md export-ignore
+docs/*-plan.md export-ignore
