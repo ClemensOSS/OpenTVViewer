@@ -275,7 +275,10 @@ int main()
 	assert(streamedResult.packetCount == 2);
 	assert(streamedResult.pids.front().continuityErrors == 1);
 
-	std::vector<std::byte> unalignedStream {std::byte {0x00}, std::byte {0x01}};
+	std::vector<std::byte> unalignedStream;
+	unalignedStream.reserve(2 + firstPacket.size());
+	unalignedStream.push_back(std::byte {0x00});
+	unalignedStream.push_back(std::byte {0x01});
 	unalignedStream.insert(unalignedStream.end(), firstPacket.begin(), firstPacket.end());
 	opentv::TsStreamInspector resynchronizingInspector;
 	resynchronizingInspector.append(unalignedStream);

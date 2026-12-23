@@ -2442,9 +2442,14 @@ private:
 					<< "PCM bytes queued and" << audioSink->bytesFree()
 					<< "of" << audioSink->bufferSize()
 					<< "device bytes free";
-				// An underrun only means no data; the others leave the output
-				// unusable, for example when its device disappeared.
-				if (error != QtAudio::UnderrunError && !_audioReopenScheduled)
+#if QT_VERSION < QT_VERSION_CHECK(6, 11, 0)
+				// Earlier Qt versions can report a temporary lack of samples.
+				if (error == QtAudio::UnderrunError)
+				{
+					return;
+				}
+#endif
+				if (!_audioReopenScheduled)
 				{
 					_audioReopenScheduled = true;
 					QTimer::singleShot(AudioReopenDelay, _audioWriteTimer.get(), [this]()
