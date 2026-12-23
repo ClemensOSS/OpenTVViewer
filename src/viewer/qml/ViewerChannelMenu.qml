@@ -100,14 +100,11 @@ Menu
 		bouquetMenu.close()
 		bouquetMenu.title = displayedEntries[index].name
 		bouquetMenu.channelEntries = displayedEntries[index].entries
-		// Next to the bouquet's row: on the right, or on the left when the
-		// window has no room there.
-		const submenuWidth = Math.max(bouquetMenu.implicitWidth, 280)
-		const right = channels.mapToItem(null, channels.width, 0).x
-		const x = right + submenuWidth <= channels.Window.width
-			? channels.width
-			: -submenuWidth
-		bouquetMenu.popup(channels, x, index * rowHeight - channels.contentY)
+		const anchor = itemAt(0)
+		anchor.parent = channels.contentItem
+		anchor.width = channels.width
+		anchor.y = index * rowHeight
+		bouquetMenu.open()
 	}
 
 	// The menu that shows an opened bouquet's channels.

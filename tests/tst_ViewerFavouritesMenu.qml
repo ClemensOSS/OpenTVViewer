@@ -155,10 +155,17 @@ TestCase
 		compare(favourites.displayedEntries[2].symbol, "⚑")
 		compare(favourites.displayedEntries[2].label, "2")
 
+		tryVerify(() => list.itemAtIndex(2) !== null)
 		favourites.activate(2)
 		const submenu = favourites.bouquetMenu
 		tryCompare(submenu, "opened", true)
+		compare(favourites.opened, true)
 		compare(submenu.title, "Sports")
+		const row = list.itemAtIndex(2)
+		verify(row !== null)
+		const rowY = row.mapToItem(null, 0, 0).y
+		const menuY = submenu.contentItem.mapToItem(null, 0, 0).y
+		verify(Math.abs(menuY - rowY) < 5, "Submenu y " + menuY + ", row y " + rowY)
 		compare(submenu.displayedEntries.length, 1)
 		submenu.activate(0)
 		compare(selectedIdentity, "sport")
