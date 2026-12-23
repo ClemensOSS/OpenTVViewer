@@ -1,0 +1,106 @@
+.TH OPENTV-VIEWER 1 "2026-07-28" "OpenTVViewer 0.1.0" "User Commands"
+.SH NAME
+opentv-viewer \- OpenTVViewer digital television application
+.SH SYNOPSIS
+.B opentv-viewer
+.RI [ FILE ...]
+.SH DESCRIPTION
+.B opentv-viewer
+starts the OpenTVViewer graphical application.
+Each
+.I FILE
+(a path or a file URL), such as a transport-stream recording, is played in its
+own window instead of the remembered channel.
+When the viewer is already running, it opens the new windows there.
+The desktop entry registers the viewer for transport streams and common video
+and audio formats, so it appears under \(lqOpen With\(rq in file managers and can
+be made the default application for these files.
+The current viewer provides shared tuner settings, a persistent sortable
+channel-list window, DVB-S/S2 channel search, and initial clear-channel live
+playback through selectable GStreamer and FFmpeg backends with automatic
+deinterlacing.
+Audio-only radio services play through the same channel and volume controls.
+Use the mouse wheel over the video to adjust playback volume.
+Select a tuner and one of its configured satellite positions in the channel
+search window, then scan all transponders, a selected range, or one
+transponder.
+Search results update matching services and add new services.
+Stored services absent from a scan are preserved so a temporarily unavailable
+channel is not deleted.
+Starting a channel search stops viewer playback so the tuner can be acquired.
+Scanned services are stored in an Enigma2-compatible
+.I lamedb
+file.
+Select a channel in the channel-list window, press Delete, and then Apply to
+remove it from the stored database.
+Use Restore to undo unapplied deletions without closing the window.
+Tuner and DiSEqC settings are likewise stored only after Apply is pressed.
+Closing either window with unapplied changes offers the choice to discard them
+or cancel the close.
+Header checkboxes select the channel columns used by the text filter; channel
+name is selected by default.
+The leftmost star control adds or removes a channel from the ordered
+Favourites list.
+Filled stars identify favourites; an empty star appears on hover for channels
+that are not favourites.
+Use Favourites Editor to move entries to the top, up, down, or to the bottom,
+drag them to another position, or remove them.
+Press Apply to save these changes or Restore to return to the last applied
+list.
+Closing Favourites Editor with pending changes offers the choice to discard
+them or cancel the close.
+Selecting a clear channel tries enabled tuners in configured order, tunes the
+stored transponder, selects the DVB service, and starts live video and audio.
+Existing channels do not need to be rescanned: PMT stream metadata is refreshed
+and cached automatically when a channel is played unless automatic metadata
+updates are disabled in Settings.
+Live metadata can update a channel name everywhere it is displayed, including
+Favourites, without changing its stable DVB identity.
+.PP
+Settings lists the audio languages and formats discovered in cached channel
+metadata across the full channel list, with a Favourites-only view filter and
+explicit metadata coverage counts.
+Move a preference such as AC-3 above \(lq(Broadcaster preference)\(rq to apply
+it automatically across all channels.
+Channel Editor shows the audio track resolved by Auto and provides staged
+per-channel overrides.
+Use Playback \(-> Audio Track to switch the current audio path.
+FFmpeg switches in place; GStreamer restarts its playback pipeline while
+leaving the tuner tuned to the current channel.
+A temporary choice can be remembered as the current channel's override.
+Playback also provides Start/Stop and Restart commands.
+.PP
+Double-click the video area to enter or leave full-screen mode.
+In full-screen mode, moving the pointer to the top edge reveals the menu bar as
+an overlay.
+Pinning it reserves space for the bar and scales the video.
+In windowed mode, the player-only button hides the application controls and
+native window frame; the top edge then reveals the same overlay so the controls
+can be restored.
+Player-only mode initially matches the decoded video aspect ratio and remains
+resizable from every edge and corner.
+In both windowed and full-screen modes, moving the pointer to the right screen
+edge reveals the favourites pane until the pointer leaves it.
+The Pin button keeps it open and preserves that choice for the next launch.
+The pane can show either Favourites or the full channel list; TV and radio
+services remain in one list.
+Clicking a service selects and highlights it as the active channel in both
+views.
+At startup, the first available favourite is selected.
+The active channel is shown in the window title.
+The full list always includes search.
+Favourites search can be always visible, hidden, or opened with the scroll-bar
+search button, as selected in Settings.
+.SH FILES
+.TP
+.I ~/.config/OpenTVViewer
+Per-user application settings.
+.TP
+.I ~/.local/share/OpenTVViewer
+Imported satellite data, the Enigma2-compatible channel database, the
+versioned stream-metadata sidecar, the favourites database, per-channel audio
+preferences, and other persistent application data.
+.SH SEE ALSO
+.BR opentv-inspector (1)
+.SH AUTHOR
+OpenTVViewer was written by OpenTV-Viewer Developers.

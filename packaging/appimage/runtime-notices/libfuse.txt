@@ -1,0 +1,18 @@
+The following files may be used under the terms of the GNU Lesser
+General Public License, version 2.1 ("LGPL"):
+
+- All files in the include/ directory.
+- All files in the lib/ directory.
+- meson.build
+
+The full terms of the LGPL can be found in the LGPL2.txt file.
+
+
+All other files may be used only under the terms of the GNU General
+Public License, version 2 ("GPL"). The full text of this license can
+be found in the GPL2.txt file.
+
+The AppImage runtime uses the libfuse library, copyright 2001-2013
+Miklos Szeredi and contributors. See ../third-party-packages/common-licenses/LGPL-2.1
+for the full terms. The AppImage project patches lib/mount.c as described in
+https://github.com/AppImage/type2-runtime/tree/20251108/patches/libfuse

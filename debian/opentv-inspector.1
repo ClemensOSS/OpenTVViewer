@@ -1,0 +1,60 @@
+.TH OPENTV-INSPECTOR 1 "2026-07-27" "OpenTVViewer 0.1.0" "User Commands"
+.SH NAME
+opentv-inspector \- inspect live DVB and MPEG transport streams
+.SH SYNOPSIS
+.B opentv-inspector
+.br
+.B opentv-inspector
+.B --cli --list-adapters
+.br
+.B opentv-inspector
+.B --cli --file
+.I transport-stream.ts
+.br
+.B opentv-inspector
+.B --cli --tune-satellite
+.I frontend frequency-kHz symbol-rate polarization fec system modulation port
+.br
+.B opentv-inspector
+.B --cli --analyze-satellite
+.I frontend frequency-kHz symbol-rate polarization fec system modulation port seconds
+.SH DESCRIPTION
+.B opentv-inspector
+is the OpenTVViewer transport-stream diagnostic application.
+Without options, it starts the graphical inspector for selecting a DVB
+frontend, importing Enigma2 satellites.xml data, tuning a transponder, and
+viewing service, stream, and PID statistics.
+.PP
+Command-line mode can enumerate Linux DVB frontends, inspect a recorded
+transport stream, or tune and analyze a satellite transponder.
+.SH OPTIONS
+.TP
+.B --cli --list-adapters
+List detected DVB adapters and frontends.
+.TP
+.BI "--cli --file " transport-stream.ts
+Inspect an MPEG transport-stream file and print PID and service information.
+.TP
+.BI "--cli --tune-satellite " "frontend frequency-kHz symbol-rate polarization fec system modulation port"
+Tune a Linux DVB frontend and report whether it locks.
+.TP
+.BI "--cli --analyze-satellite " "frontend frequency-kHz symbol-rate polarization fec system modulation port seconds"
+Tune a Linux DVB frontend, analyze the stream for the requested number of
+seconds, and print PID and service statistics.
+.PP
+.I polarization
+is H, V, L, or R.
+.I port
+is Direct, A, B, C, or D.
+FEC, delivery system, and modulation are Linux DVB API numeric values.
+.SH FILES
+.TP
+.I ~/.config/OpenTVViewer
+Per-user application settings.
+.TP
+.I ~/.local/share/OpenTVViewer
+Imported satellite data and other persistent application data.
+.SH SEE ALSO
+.BR opentv-viewer (1)
+.SH AUTHOR
+OpenTVViewer was written by OpenTV-Viewer Developers.

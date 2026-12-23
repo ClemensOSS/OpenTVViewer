@@ -1,0 +1,106 @@
+name: Debian
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debian-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    name: Build and test on Debian 13 amd64
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates git
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Debian build dependencies and viewer test runtime
+        run: |
+          apt-get build-dep -y --no-install-recommends .
+          apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-qt6 apt-utils gnupg
+
+      - name: Build source and binary packages and run the test suite
+        run: bash packaging/debian/build.sh
+
+      - name: Verify AppImage notice collection for relocated libraries
+        run: bash tests/AppImageNoticesTests.sh
+
+      - name: Test the signed APT repository with a disposable key
+        run: bash tests/DebianRepositoryTests.sh out/ci/debian
+
+      - name: Retain packages and checksums for 14 days
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opentvviewer-trixie-amd64
+          path: out/ci/debian/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  release:
+    name: Prepare a draft release
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: opentvviewer-trixie-amd64
+
+      - name: Attach the tested packages to a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --generate-notes --title "OpenTVViewer $GITHUB_REF_NAME" \
+            ./*.deb ./*.dsc ./*.tar.xz SHA256SUMS
+
+  publish-apt:
+    name: Publish packages to the ClemensOSS archive
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: apt-release
+    concurrency: opentvviewer-apt
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Require a release from main
+        run: git merge-base --is-ancestor HEAD origin/main
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: opentvviewer-trixie-amd64
+          path: out/release
+
+      - name: Publish the tested binary and corresponding source
+        env:
+          APT_DEPLOY_KEY: ${{ secrets.APT_DEPLOY_KEY }}
+        run: bash packaging/debian/publish-apt.sh out/release

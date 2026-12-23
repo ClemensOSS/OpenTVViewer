@@ -1,0 +1,56 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: OpenTVViewer
+Upstream-Contact: ClemensOSS <opentvviewer@protonmail.com>
+Source: https://github.com/ClemensOSS/OpenTVViewer
+
+Files: *
+Copyright: 2026 OpenTV-Viewer Developers
+License: GPL-3+
+
+Files: debian/*
+Copyright: 2026 OpenTV-Viewer Developers
+License: GPL-3+
+
+Files: packaging/appimage/runtime-notices/*
+Copyright: Simon Peter, Alexander Larsson, TheAssassin, Rich Felker,
+ Miklos Szeredi, Dave Vasilevsky, Phillip Lougher, Microsoft Corporation,
+ Daan Leijen, Meta Platforms, Jean-loup Gailly, Mark Adler and contributors
+License: Expat and BSD-2-clause and BSD-3-clause and Zlib and LGPL-2.1
+ These files contain the upstream notices and licence texts for the
+ AppImage launcher and runtime. See each file for its individual terms.
+ The full LGPL-2.1 is in /usr/share/common-licenses/LGPL-2.1.
+Comment: The Debian binaries do not embed the AppImage runtime.
+
+Files: licenses/libplacebo/*
+Copyright: 2009-2016 Nicolas P. Rougier
+           2013 Wessel Dankers
+           2017-2018 the mpv developers
+           2017-2024 libplacebo project
+           2018 Philip Langdale
+           2018-2024 Sebastian Ramacher
+License: LGPL-2.1+
+Comment: These files preserve the selected libplacebo package's complete
+ copyright record and licence text. The compiled libav integration header
+ also remains covered by libplacebo's LGPL-2.1-or-later terms.
+
+License: LGPL-2.1+
+ This library is free software; you can redistribute it and/or modify it
+ under the terms of the GNU Lesser General Public License as published by
+ the Free Software Foundation; either version 2.1 of the License, or (at
+ your option) any later version.
+ .
+ The complete licence is in licenses/libplacebo/LGPL-2.1.txt and on Debian
+ systems in /usr/share/common-licenses/LGPL-2.1.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License version
+ 3 can be found in /usr/share/common-licenses/GPL-3.

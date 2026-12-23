@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=OpenTVViewer
+GenericName=TV and Media Player
+Comment=Watch digital television and play recordings
+Exec=opentv-viewer %F
+Icon=opentvviewer
+Terminal=false
+Categories=AudioVideo;Video;Player;TV;
+Keywords=TV;DVB;television;recording;transport stream;
+StartupWMClass=OpenTVViewer
+MimeType=video/mp2t;video/mpeg;video/x-matroska;video/mp4;video/x-m4v;video/quicktime;video/x-msvideo;video/webm;video/x-ms-wmv;video/x-flv;video/ogg;audio/x-matroska;audio/mpeg;audio/mp4;audio/aac;audio/ac3;audio/flac;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/x-wav;
+Actions=NewWindow;
+
+[Desktop Action NewWindow]
+Name=New Window
+Exec=opentv-viewer

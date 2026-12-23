@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+workDirectory=$(mktemp -d)
+trap 'rm -rf "$workDirectory"' EXIT
+sourceDirectory="$workDirectory/opentvviewer"
+mkdir "$sourceDirectory"
+git -c safe.directory="$PWD" archive HEAD | tar -x -C "$sourceDirectory"
+
+version=$(dpkg-parsechangelog -l"$sourceDirectory/debian/changelog" -S Version)
+if [[ ${GITHUB_REF_TYPE:-} == tag && ${GITHUB_REF_NAME:-} != "v$version" ]]
+then
+	echo "Expected tag v$version for this Debian changelog" >&2
+	exit 1
+fi
+grep -Fxq "project(OpenTVViewer VERSION $version LANGUAGES C CXX)" "$sourceDirectory/CMakeLists.txt"
+
+(
+	cd "$sourceDirectory"
+	dpkg-buildpackage -us -uc -j"$(nproc)"
+)
+
+outputDirectory="$PWD/out/ci/debian"
+mkdir -p "$outputDirectory"
+cd "$workDirectory"
+package="opentvviewer_${version}_amd64.deb"
+files=("$package" "opentvviewer_$version.dsc" "opentvviewer_$version.tar.xz")
+test "$(dpkg-deb -f "$package" Version)" = "$version"
+dpkg-deb -x "$package" extracted
+docs=extracted/usr/share/doc/opentvviewer
+for notice in copyright LICENSE THIRD_PARTY_NOTICES.md licenses/libplacebo/{copyright,LGPL-2.1.txt,libav.h,libav_internal.h}
+do
+	test -s "$docs/$notice" || test -s "$docs/$notice.gz"
+done
+cmp "$sourceDirectory/licenses/libplacebo/copyright" /usr/share/doc/libplacebo-dev/copyright
+tar -tf "opentvviewer_$version.tar.xz" > source-files
+if grep -Fq '/docs/screenshots/viewer.png' source-files
+then
+	echo "Broadcast screenshot found in Debian source archive" >&2
+	exit 1
+fi
+for app in opentv-viewer opentv-inspector
+do
+	"extracted/usr/bin/$app" --log-categories >/dev/null
+done
+sha256sum "${files[@]}" > SHA256SUMS
+cp "${files[@]}" SHA256SUMS "$outputDirectory/"
