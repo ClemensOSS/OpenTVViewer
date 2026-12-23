@@ -1,3 +1,11 @@
+opentvviewer (0.5.3) trixie; urgency=medium
+
+  * Keep the Favourites menu open when selecting bouquets on Qt 6.11.
+  * Show licences and third-party notices in the viewer and inspector.
+  * Build separate Trixie and Sid packages from the same public source tag.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Wed, 23 Dec 2026 19:18:53 +0100
+
 opentvviewer (0.5.2) trixie; urgency=medium
 
   * Scroll while dragging channels or audio preferences near list edges.

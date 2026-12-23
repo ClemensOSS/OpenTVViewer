@@ -12,8 +12,9 @@ also open a recording without setting up a tuner.
 are welcome, whether you write code by hand or use AI.
 
 **Published 23 December 2026.** The public development history starts here.
-Earlier work is archived privately. The [v0.5.2 source snapshot](https://github.com/ClemensOSS/OpenTVViewer/tree/v0.5.2)
-preserves the code used for the Debian 0.5.2 release.
+Earlier work is archived privately. Starting with
+[v0.5.3](https://github.com/ClemensOSS/OpenTVViewer/tree/v0.5.3), the Trixie
+and Sid packages are built from the same public release tag.
 
 ## Install on Debian
 
