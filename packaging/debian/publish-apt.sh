@@ -2,10 +2,9 @@
 set -euo pipefail
 
 artifacts=$(realpath "${1:?Pass the tested release directory}")
-version=$(dpkg-deb -f "$artifacts"/opentvviewer_*_amd64.deb Version)
-test "${GITHUB_REF_NAME:?}" = "v$version"
-files=("opentvviewer_${version}_amd64.deb" "opentvviewer_$version.dsc" "opentvviewer_$version.tar.xz")
-(cd "$artifacts" && sha256sum "${files[@]}") | cmp - "$artifacts/SHA256SUMS"
+version=${GITHUB_REF_NAME:?}
+[[ "$version" =~ ^v[0-9]+([.][0-9]+)+$ ]] || exit 1
+version=${version#v}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -17,21 +16,35 @@ echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$work/hosts -i $work/deploy"
 git clone --depth 1 --branch main git@github.com:ClemensOSS/apt.git "$work/pages"
 cd "$work/pages"
-pool=pool/main/o/opentvviewer
-mkdir -p "$pool"
-for file in "${files[@]}"
-do
-	if [[ -e "$pool/$file" ]]
-	then
-		cmp "$artifacts/$file" "$pool/$file"
-	else
-		cp "$artifacts/$file" "$pool/"
-	fi
-done
-git add -- "$pool"
+stagePackage()
+{
+	local directory=$1 pool=$2 packageVersion=$3 file
+	local files=("opentvviewer_${packageVersion}_amd64.deb" "opentvviewer_$packageVersion.dsc" "opentvviewer_$packageVersion.tar.xz")
+	(cd "$directory" && sha256sum "${files[@]}") | cmp - "$directory/SHA256SUMS"
+	test "$(dpkg-deb -f "$directory/${files[0]}" Version)" = "$packageVersion"
+	mkdir -p "$pool"
+	for file in "${files[@]}"
+	do
+		if [[ -e "$pool/$file" ]]
+		then
+			cmp "$directory/$file" "$pool/$file"
+		else
+			cp "$directory/$file" "$pool/"
+		fi
+	done
+	git add -- "$pool"
+}
+
+stagePackage "$artifacts/opentvviewer-trixie-amd64" pool/main/o/opentvviewer "$version"
+if [[ -d "$artifacts/opentvviewer-sid-amd64" ]]
+then
+	stagePackage "$artifacts/opentvviewer-sid-amd64" pool/sid/main/o/opentvviewer "$version+sid1"
+else
+	echo "::warning::No tested Sid build. Publishing Trixie only."
+fi
 if ! git diff --cached --quiet
 then
 	git -c user.name=ClemensOSS -c user.email=opentvviewer@protonmail.com commit \
-		-m "Publish OpenTVViewer $version for Debian 13 amd64"
+		-m "Publish OpenTVViewer $version for Debian amd64"
 	git push origin HEAD:main
 fi

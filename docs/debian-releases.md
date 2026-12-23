@@ -2,12 +2,14 @@
 
 The [Debian workflow](https://github.com/ClemensOSS/OpenTVViewer/actions/workflows/debian.yml)
 runs for pull requests, pushes to `main`, version tags starting with `v` and
-manual runs. It builds Debian 13 (Trixie) amd64 packages from the checked-out
-commit. The package build runs CTest, including the offscreen viewer test.
+manual runs. It builds separate amd64 packages in Debian 13 (Trixie) and
+Debian unstable (Sid) containers from the same commit. The package build
+runs CTest, including the offscreen viewer test.
 Tests that require a graphics device or an interactive display can skip.
 
-Every successful build produces an `opentvviewer-trixie-amd64` artifact for
-14 days. It contains the binary package, corresponding Debian source package
+Each successful build produces an `opentvviewer-trixie-amd64` or
+`opentvviewer-sid-amd64` artifact for 14 days. It contains the binary package,
+corresponding Debian source package
 (`.dsc` and `.tar.xz`) and `SHA256SUMS`. To download the latest successful build
 of a particular commit, choose its run in Actions or use its run ID.
 
@@ -36,7 +38,14 @@ matching source to the public [ClemensOSS APT archive](https://github.com/Clemen
 GitHub release is a draft.** Review the source archive before tagging.
 A push to main or a manual build only produces a temporary test artifact.
 
-## Publishing to Debian stable
+## Publishing to Trixie and Sid
+
+Trixie is the required build and supplies the draft release assets.
+The Sid build appends `+sid1` to the Debian version and includes the Sid
+libplacebo copyright record. If Sid fails during an unstable transition,
+the workflow can still publish Trixie. Check the Sid job separately.
+For a local Sid build, run `DEBIAN_SUITE=sid bash packaging/debian/build.sh`
+inside a Sid environment. Use the same variable for the local APT test.
 
 The publication job checks that the tag is on the history of `main` and
 the build matches its checksums. Only tags matching `v*` can access the
@@ -45,7 +54,8 @@ archive repository. Treat it as a credential with access to the whole
 archive. The OpenPGP signing key stays out of the application workflow.
 
 [The publisher](../packaging/debian/publish-apt.sh) adds files under
-`pool/main/o/opentvviewer/` and refuses to replace existing files with
+`pool/main/o/opentvviewer/` for Trixie and `pool/sid/main/o/opentvviewer/` for Sid.
+It refuses to replace existing files with
 different contents. If another package lands first and the push fails,
 rerun only the failed publication job with the same build artifact.
 The archive workflow indexes and signs all packages and deploys GitHub

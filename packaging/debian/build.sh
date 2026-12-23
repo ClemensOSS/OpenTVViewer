@@ -15,6 +15,30 @@ then
 fi
 grep -Fxq "project(OpenTVViewer VERSION $version LANGUAGES C CXX)" "$sourceDirectory/CMakeLists.txt"
 
+case "${DEBIAN_SUITE:-trixie}" in
+	trixie) ;;
+	sid)
+		version="${version}+sid1"
+		(
+			cd "$sourceDirectory"
+			cp /usr/share/doc/libplacebo-dev/copyright licenses/libplacebo/copyright
+			placeboVersion=$(dpkg-query -W -f='${Version}' libplacebo-dev)
+			sed -i "s/libplacebo-dev 7.349.0-3/libplacebo-dev $placeboVersion/" THIRD_PARTY_NOTICES.md
+			{
+				echo "opentvviewer ($version) unstable; urgency=medium"
+				echo
+				echo "  * Build for Debian Sid with the matching libplacebo copyright record."
+				echo
+				echo " -- $(dpkg-parsechangelog -S Maintainer)  $(dpkg-parsechangelog -S Date)"
+				echo
+				cat debian/changelog
+			} > debian/changelog.new
+			mv debian/changelog.new debian/changelog
+		)
+		;;
+	*) echo "Unsupported suite: $DEBIAN_SUITE" >&2; exit 1 ;;
+esac
+
 (
 	cd "$sourceDirectory"
 	dpkg-buildpackage -us -uc -j"$(nproc)"

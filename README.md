@@ -4,7 +4,7 @@ Watch, pause and record live TV on Linux. Tune a satellite dish with a DVB
 adapter, stream from an Enigma2 receiver or import an M3U playlist. You can
 also open a recording without setting up a tuner.
 
-[Install on Debian](#install-on-debian-13) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [User guide](docs/reference.md) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md)
+[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [User guide](docs/reference.md) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md)
 
 ![OpenTVViewer tuned to BBC One HD via satellite, showing The Repair Shop at Christmas and the next programme](docs/screenshots/viewer.png)
 
@@ -15,9 +15,13 @@ are welcome, whether you write code by hand or use AI.
 Earlier work is archived privately. The [v0.5.2 source snapshot](https://github.com/ClemensOSS/OpenTVViewer/tree/v0.5.2)
 preserves the code used for the Debian 0.5.2 release.
 
-## Install on Debian 13
+## Install on Debian
 
-For Debian 13 (Trixie) on **amd64**, add the ClemensOSS repository once.
+Choose **one** suite on amd64. Keep `suite=trixie` for Debian 13 (stable)
+or set `suite=sid` for Debian unstable. Trixie is the primary target.
+Sid builds are tested separately and may lag during Debian transitions.
+Existing Trixie installations need no changes.
+
 The source file includes its signing key. The `sha256sum` line checks the
 download against the expected checksum. If it differs, the commands stop
 before installing the file. Verify the key fingerprint independently.
@@ -36,9 +40,18 @@ for custom priorities and target releases.
   sudo apt install ca-certificates curl
   work=$(mktemp -d)
   cd "$work"
-  curl -fsSLO https://clemensoss.github.io/apt/clemensoss.sources
-  echo '997730d72223e823389e9322ef133eefd9433a7c0a5edc5b10ff033264cc8654  clemensoss.sources' | sha256sum -c -
-  sudo install -m 0644 clemensoss.sources /etc/apt/sources.list.d/clemensoss.sources
+  # Choose one suite. Change trixie to sid for Debian unstable.
+  suite=trixie
+  case "$suite" in
+    trixie) file=clemensoss.sources
+            checksum=997730d72223e823389e9322ef133eefd9433a7c0a5edc5b10ff033264cc8654 ;;
+    sid)    file=clemensoss-sid.sources
+            checksum=3ada532e3403da5abab06c8208563b79c6820553cbb7092acbbf8eae1e395325 ;;
+    *) exit 1 ;;
+  esac
+  curl -fsSLO "https://clemensoss.github.io/apt/$file"
+  echo "$checksum  $file" | sha256sum -c -
+  sudo install -m 0644 "$file" /etc/apt/sources.list.d/clemensoss.sources
   printf '%s\n' 'Package: *' 'Pin: release o=ClemensOSS' 'Pin-Priority: 200' | sudo tee /etc/apt/preferences.d/clemensoss.pref >/dev/null
   sudo apt update
   apt-cache policy opentvviewer

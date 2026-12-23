@@ -27,8 +27,13 @@ test "$(dpkg-deb -f "$package" Architecture)" = amd64
 mkdir "$destination"
 cd "$destination"
 touch .nojekyll
-pool=pool/main/o/opentvviewer
-suite=dists/trixie
+name=${DEBIAN_SUITE:-trixie}
+case "$name" in
+	trixie) pool=pool/main/o/opentvviewer ;;
+	sid) pool=pool/sid/main/o/opentvviewer ;;
+	*) exit 1 ;;
+esac
+suite=dists/$name
 binary="$suite/main/binary-amd64"
 source="$suite/main/source"
 mkdir -p "$pool" "$binary" "$source"
@@ -46,8 +51,8 @@ gzip -n -9 -c "$source/Sources" > "$source/Sources.gz"
 apt-ftparchive \
 	-o APT::FTPArchive::Release::Origin=ClemensOSS \
 	-o APT::FTPArchive::Release::Label=ClemensOSS \
-	-o APT::FTPArchive::Release::Suite=trixie \
-	-o APT::FTPArchive::Release::Codename=trixie \
+	-o APT::FTPArchive::Release::Suite="$name" \
+	-o APT::FTPArchive::Release::Codename="$name" \
 	-o APT::FTPArchive::Release::Architectures=amd64 \
 	-o APT::FTPArchive::Release::Components=main \
 	release "$suite" > Release
@@ -57,10 +62,10 @@ gpg --local-user "$fingerprint" --armor --detach-sign --output "$suite/Release.g
 gpg --export-options export-minimal --armor --export "$fingerprint" > clemensoss.asc
 test -s clemensoss.asc
 
-cat > clemensoss.sources <<'SOURCES'
+cat > clemensoss.sources <<SOURCES
 Types: deb deb-src
 URIs: https://clemensoss.github.io/apt/
-Suites: trixie
+Suites: $name
 Components: main
 Architectures: amd64
 Signed-By:
