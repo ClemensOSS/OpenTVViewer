@@ -4,7 +4,7 @@ Watch, pause and record live TV on Linux. Tune a satellite dish with a DVB
 adapter, stream from an Enigma2 receiver or import an M3U playlist. You can
 also open a recording without setting up a tuner.
 
-[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [User guide](docs/reference.md) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md) · [Support on Ko-fi](https://ko-fi.com/clemensoss)
+[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [Illustrated user manual](https://clemensoss.github.io/OpenTVViewer/) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md) · [Support on Ko-fi](https://ko-fi.com/clemensoss)
 
 ![OpenTVViewer tuned to BBC One HD via satellite, showing The Repair Shop at Christmas and the next programme](docs/screenshots/viewer.png)
 
@@ -244,7 +244,8 @@ issue when there is one and describe how you tested the change.
 
 ## Further reading
 
-- [Playback, recording and tuner setup](docs/reference.md) · [FFmpeg and GStreamer](docs/playback-backends.md)
+- [User manual](docs/index.html) (open the local HTML file in a browser)
+- [Technical reference](docs/reference.md) · [FFmpeg and GStreamer](docs/playback-backends.md)
 - [Logs and troubleshooting](docs/reference.md#logging) · [Channel files and Enigma2 compatibility](docs/reference.md#data-and-compatibility)
 - [Debian packages and releases](docs/debian-releases.md) · [Packaging](docs/reference.md#packaging)
 - [GPL-3.0-or-later](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
