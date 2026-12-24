@@ -103,6 +103,23 @@ it visible, or pick a channel and move back over the picture.
 - **Watch a second channel** with **Ctrl+N**. Two windows can share one tuner when both channels use the same transponder.
 - **Switch languages or subtitles** in **Playback**. Press **V** for interactive teletext.
 
+### GPU video decoding
+
+Both GStreamer and FFmpeg can use your GPU to decode video. In **Settings → Playback**,
+set **Video decoding** to **Automatic (hardware preferred)**. Leave **Hardware decoder**
+on **Automatic (prefer rendering GPU)** or pick a specific device. Click **Apply**
+to restart playback with the new settings.
+
+**Press Q while watching** to open playback diagnostics. Check **Hardware decode**
+and **Device/API** to see whether the current stream uses your GPU. **Rendering**
+shows how the picture reaches the screen. A GPU can draw the picture even when
+the CPU decodes the video.
+
+If the selected GPU can’t decode a stream, playback falls back to software.
+To troubleshoot stuttering or picture problems, try **Software only** and
+compare the same channel. See [playback backends](docs/playback-backends.md)
+for details on VA-API, NVDEC and interlaced video.
+
 ## Organise your channels
 
 Star channels in **File → Channel Editor** to give them number keys.
