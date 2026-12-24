@@ -8,13 +8,15 @@ also open a recording without setting up a tuner.
 
 ![OpenTVViewer tuned to BBC One HD via satellite, showing The Repair Shop at Christmas and the next programme](docs/screenshots/viewer.png)
 
-**OpenTVViewer was written entirely with AI.** [Contributions](#get-involved)
-are welcome, whether you write code by hand or use AI.
+**OpenTVViewer was written entirely with AI.** Development began in August 2026.
+The initial public commit includes work produced with GPT-6.1 Sol, GPT-6 Astra,
+Opus 5.5 and Fable 5.2.
 
-**Published 23 December 2026.** The public development history starts here.
-Earlier work is archived privately. Starting with
-[v0.5.3](https://github.com/ClemensOSS/OpenTVViewer/tree/v0.5.3), the Trixie
-and Sid packages are built from the same public release tag.
+**Published 23 December 2026.** Earlier development history is archived privately.
+Starting with [v0.5.3](https://github.com/ClemensOSS/OpenTVViewer/tree/v0.5.3),
+the Trixie and Sid packages are built from the same public release tag.
+
+[Contributions](#get-involved) are welcome, whether you write code by hand or use AI.
 
 ## Install on Debian
 
