@@ -1,51 +1,59 @@
 # OpenTVViewer roadmap
 
-The ideas below carry no delivery commitments. Priorities depend on user
-demand, the maintainer’s available time and community contributions.
-See the [README](README.md) for what you can use today.
+## Available today
 
-## Current foundation
+- **Satellite reception.** Configure Linux DVB-S/S2 tuners, cables and DiSEqC
+  switches. Scan transponders from `satellites.xml` and monitor signal quality
+  during scans. Unicable/SCR (EN 50494) and JESS/dCSS (EN 50607) support
+  per-tuner user bands and reject duplicate assignments on a shared cable.
+  Both protocols still need testing on real hardware.
+- **Channels and bouquets.** Edit channels, favourites and bouquets. Import
+  Enigma2 TV and radio bouquets via OpenWebif or load M3U/M3U8 playlists.
+  Import local picons by Enigma2 service reference or assign logos manually.
+- **Playback.** GStreamer and FFmpeg support hardware decoding. On compatible
+  systems, FFmpeg can pass progressive VA-API frames directly to libplacebo
+  via DMA-BUF for GPU colour conversion and rendering. CPU fallback is available.
+- **Live TV.** Choose audio tracks, DVB or teletext subtitles, use interactive
+  videotext and browse current and upcoming programmes from cached EIT data.
+  The viewer also supports OSCam DVBAPI and RAM or file-backed timeshift.
+- **Recording and multiple windows.** Record MPEG-TS or Matroska while
+  watching another channel. Channels on one transponder can share a tuner.
+  Different transponders need separate compatible tuners. You can also save
+  clips from the timeshift buffer or play and seek through local files.
+- **Inspector.** Browse PAT, PMT, CAT, SDT and EIT data. Select a PID to
+  inspect its bitrate, share of the transport stream and continuity loss.
 
-- Discover and tune Linux DVB-S/S2 frontends, keep per-tuner satellite and
-  DiSEqC configuration, try compatible tuners in a fixed order, and scan the
-  configured `satellites.xml` transponders into the persistent channel list.
-- Play live TV through selectable GStreamer and native FFmpeg backends, with
-  automatic hardware-decoder negotiation, audio-track selection, OSCam DVBAPI
-  integration, selectable DVB and teletext subtitles, cached interactive
-  videotext, and bounded RAM or file-backed timeshift.
-- Manage channels, favourites, per-channel audio choices, and settings through
-  staged editors, and keep cached DVB service metadata keyed by stable service
-  identity.
-- Parse and cache EIT programme data and expose current and upcoming programme
-  information through the viewer overlays.
-- Inspect PAT, PMT, CAT, SDT, and EIT data and report live service, stream, and
-  PID statistics including bitrate, transport share, and continuity loss.
+See the [README](README.md) for setup and the [reference](docs/reference.md)
+for controls and tuner configuration.
 
-## Channel scanning and data
+## Ideas for future work
+
+None of these features are promised. Priorities depend on user demand,
+the maintainer’s available time and community contributions.
+
+### Channel scanning and data
 
 - Extend the initial DVB-S/S2 scan with bounded NIT-based transponder
   discovery. Deduplicate advertised transponders, keep discovery within the
   selected satellite scope, and prevent recursive scan loops.
-- Extend persistent channel-list management with a reviewed cleanup mode and
-  Enigma2 bouquet import/export for ordering and favourites.
+- Let users review services missing from a rescan before removing them.
+- Import and export Enigma2 bouquet files, preserving order and favourites.
 - Continue hardening DVB text decoding and channel-name normalization as
   broadcaster-specific examples are found during real scans.
-- Add local picon lookup and caching by Enigma2 service reference and service
-  name, followed later by an optional automatic fetch provider. The
+- Match local picons by service name when a service reference is unavailable.
+  Consider an opt-in download provider. The
   [picons/picons](https://github.com/picons/picons) project is a candidate
   source, but automatic fetching or redistribution must remain disabled until
   its maintainers confirm the intended use and the logo licensing, trademark,
   attribution, and redistribution requirements have been reviewed.
 
-## Playback and viewer
+### Playback and viewer
 
 - Continue stabilizing GStreamer and FFmpeg playback, especially A/V
   synchronization, mute controls, channel-change latency, robust timeshift
   seeking, and useful playback errors.
-- Add a native hardware-frame renderer for FFmpeg, starting with direct VA-API
-  DMABUF import into Qt Quick for progressive video. Keep the current CPU-frame
-  renderer as a fallback, then add GPU colour conversion and deinterlacing
-  without spreading device-specific branches through the playback controller.
+- Add GPU deinterlacing so interlaced video can stay in GPU memory on
+  supported hardware.
 - Extend the current EPG cache and programme overlays into a full guide with
   longer-range browsing and search.
 - Add generic XMLTV import from user-configured URLs and local files, including
@@ -54,39 +62,37 @@ See the [README](README.md) for what you can use today.
   Keep provider presets opt-in, and do not bundle guide data or add a provider
   preset until its redistribution, automated-access, attribution, and refresh
   requirements have been confirmed with the provider.
-- Optionally add Vim-style keyboard motions and reordering commands to
-  the Bouquet Editor for users who enable them; keep conventional desktop
-  shortcuts and buttons as the default.
+- Offer optional Vim-style navigation and reordering in the Bouquet Editor
+  while keeping standard desktop shortcuts and buttons as the default.
+
+### Recording and file playback
 
 - Schedule recordings from the programme guide and investigate whether
   supported systems can wake from sleep in time to record.
-- Explore recording on a second tuner while watching another channel,
-  a recordings browser and saving part of a played file.
-- File playback: subtitles in non-TS containers and warm seeking without a
-  backend restart.
+- Keep recordings running after the last viewer window closes, for example
+  with a system tray mode.
+- Add a recordings browser and let users save a clip from an existing file.
+- Support subtitles in non-TS containers and seek without restarting the
+  playback backend.
 
-## Inspector
+### Inspector
 
 - Extend DVB-S/S2 tuning coverage and expose frontend signal/statistics
   reporting in the inspector.
-- Extend the searchable SI tree from the current PAT, PMT, CAT, SDT, and EIT
-  support with NIT, BAT, TDT, and TOT decoding.
-- Add the remaining PID workflows: scrambling and selection state, CSV export,
-  filtered transport-stream capture, and hex view.
+- Add search to the service information tree and decode NIT, BAT, TDT and TOT.
+- Show scrambling status per PID, support selecting groups of PIDs and add
+  CSV export, filtered transport-stream capture and a hex view.
 - Add preview only after the analyzer path is reliable.
 
-## Multi-tuner and platform support
+### Tuners and platform support
 
-- Extend the shared tuner pool with background recordings that hold a tuner
-  without a window (tray mode, scheduled recordings) and with PiP.
+- Add picture-in-picture playback.
 - Support LNB types other than the universal LNB (fixed 9750/10600 MHz
-  oscillators with a 11700 MHz band switch): single-band, C-band and
-  user-defined oscillators. Make the lock timeout configurable (fixed at two
+  oscillators with a 11700 MHz band switch). Include single-band, C-band and
+  user-defined oscillators. Make the lock timeout configurable (currently two
   seconds) and add the DVB-S2 modulations beyond QPSK and 8PSK (16/32APSK).
-- Add Unicable/SCR (EN 50494) configuration and command generation.
-- Add JESS/dCSS (EN 50607) configuration and command generation.
-- Allocate user bands safely across concurrent tuner sessions; keep both modes
-  opt-in until tested on compatible hardware.
+- Test Unicable and JESS on real equipment. Verify that retuning one tuner
+  leaves playback and recordings on other user bands uninterrupted.
 - Explore DVB-C cable tuner discovery, scanning and playback.
 - Add Windows BDA enumeration and tuning, then Media Foundation playback. Keep
   FFmpeg available as the cross-platform comparison and fallback backend.
