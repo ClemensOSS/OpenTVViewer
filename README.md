@@ -4,7 +4,7 @@ Watch, pause and record live TV on Linux. Tune a satellite dish with a DVB
 adapter, stream from an Enigma2 receiver or import an M3U playlist. You can
 also open a recording without setting up a tuner.
 
-[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [User guide](docs/reference.md) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md)
+[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [User guide](docs/reference.md) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md) · [Support on Ko-fi](https://ko-fi.com/clemensoss)
 
 ![OpenTVViewer tuned to BBC One HD via satellite, showing The Repair Shop at Christmas and the next programme](docs/screenshots/viewer.png)
 
