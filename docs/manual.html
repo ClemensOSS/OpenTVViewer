@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>OpenTVViewer user manual</title>
+	<link rel="icon" href="../assets/icons/hicolor/64x64/opentvviewer.png">
+	<style>
+		*
+		{
+			box-sizing: border-box;
+		}
+		body
+		{
+			margin: 0;
+			color: #233344;
+			background: #f5f8fa;
+			font: 1.05rem/1.6 system-ui, sans-serif;
+		}
+		header
+		{
+			background: #102941;
+			color: white;
+			border-bottom: 4px solid #21b6bf;
+		}
+		header div, .layout
+		{
+			max-width: 72rem;
+			margin: auto;
+			padding: 1.5rem 4%;
+		}
+		header div
+		{
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+		}
+		h1, h2, h3
+		{
+			line-height: 1.25;
+			letter-spacing: -.025em;
+			margin: 0 0 .7rem;
+		}
+		h1
+		{
+			font-size: clamp(1.3rem, 3vw, 2rem);
+			margin: 0;
+		}
+		header span
+		{
+			color: #85e5e9;
+			white-space: nowrap;
+			font-weight: 600;
+		}
+		.layout
+		{
+			display: grid;
+			grid-template-columns: 13rem minmax(0, 1fr);
+			gap: 4%;
+		}
+		nav
+		{
+			position: sticky;
+			top: 1rem;
+			align-self: start;
+			max-height: calc(100vh - 2rem);
+			overflow: auto;
+			font-size: .96rem;
+		}
+		a
+		{
+			color: #006375;
+			text-underline-offset: .18em;
+		}
+		nav a
+		{
+			display: block;
+			padding: .4rem .65rem;
+			text-decoration: none;
+			border-radius: .3rem;
+		}
+		nav a:hover, nav a:focus-visible
+		{
+			background: #d7eff2;
+			text-decoration: underline;
+		}
+		section
+		{
+			background: white;
+			border: 1px solid #dce5eb;
+			border-radius: .6rem;
+			margin-bottom: 1.5rem;
+			padding: clamp(1rem, 3vw, 2rem);
+			scroll-margin-top: 1rem;
+		}
+		h2, h3
+		{
+			color: #102941;
+		}
+		h3
+		{
+			margin-top: 1.5rem;
+			font-size: 1.15rem;
+		}
+		p, figure, ul, ol
+		{
+			margin: .6rem 0 1rem;
+		}
+		ul, ol
+		{
+			padding-left: 1.5rem;
+		}
+		li + li
+		{
+			margin-top: .5rem;
+		}
+		li::marker
+		{
+			color: #006375;
+			font-weight: bold;
+		}
+		figure img
+		{
+			display: block;
+			width: 100%;
+			height: auto;
+			border: 1px solid #ccd7df;
+			border-radius: .3rem;
+		}
+		figcaption
+		{
+			color: #485e70;
+			font-size: .93rem;
+			margin-top: .4rem;
+		}
+		aside
+		{
+			background: #fff5dd;
+			border-left: .25rem solid #d88a12;
+			padding: .75rem 1rem;
+		}
+		kbd
+		{
+			border: 1px solid #b8c8d3;
+			border-bottom-width: 2px;
+			border-radius: .3rem;
+			padding: .08rem .32rem;
+			white-space: nowrap;
+			background: #f5f8fa;
+			font-size: .93em;
+		}
+		code
+		{
+			overflow-wrap: anywhere;
+		}
+		table
+		{
+			width: 100%;
+			border-collapse: collapse;
+		}
+		th, td
+		{
+			border-bottom: 1px solid #dce5eb;
+			text-align: left;
+			padding: .5rem .3rem;
+		}
+		@media (max-width: 52rem)
+		{
+			.layout, nav a
+			{
+				display: block;
+			}
+			nav
+			{
+				position: static;
+				max-height: none;
+				display: flex;
+				flex-wrap: wrap;
+				margin-bottom: 1rem;
+			}
+		}
+		@media print
+		{
+			nav, footer
+			{
+				display: none;
+			}
+			.layout, section
+			{
+				display: block;
+				padding: 0;
+				border: 0;
+			}
+			figure, tr, aside
+			{
+				break-inside: avoid;
+			}
+			h2, h3
+			{
+				break-after: avoid;
+			}
+			header, header span, body
+			{
+				color: black;
+				background: white;
+			}
+		}
+	</style>
+</head>
+<body id="top">
+<header>
+	<div>
+		<img src="../assets/icons/hicolor/64x64/opentvviewer.png" width="56" height="56" alt="">
+		<h1>OpenTVViewer <span>User manual</span></h1>
+	</div>
+</header>
+<div class="layout">
+	<nav aria-label="Contents">
+		<a href="#start">Getting started</a>
+		<a href="#network">Receiver or playlist</a>
+		<a href="#satellite">Satellite dish</a>
+		<a href="#watch">Watching TV</a>
+		<a href="#lists">Favourites &amp; bouquets</a>
+		<a href="#record">Pause &amp; record</a>
+		<a href="#audio">Audio &amp; subtitles</a>
+		<a href="#shortcuts">Keyboard shortcuts</a>
+		<a href="#help">Troubleshooting</a>
+	</nav>
+	<main>
+		<section id="start">
+			<h2>What would you like to watch?</h2>
+			<p>Open <strong>OpenTVViewer</strong> from your Linux applications menu or run <code>opentv-viewer</code>. If you still need to install it, follow the <a href="https://github.com/ClemensOSS/OpenTVViewer#install-on-debian">installation guide</a>.</p>
+			<ul>
+				<li><strong>A recording or video file</strong> · Drop it onto the viewer or press <kbd>Ctrl+O</kbd>. You can skip channel setup. The bottom bar shows your position in the file.</li>
+				<li><strong>TV over your network</strong> · <a href="#network">Connect an Enigma2 receiver or import a playlist</a>.</li>
+				<li><strong>TV from a dish connected to your computer</strong> · <a href="#satellite">Set up a satellite tuner and scan for channels</a>.</li>
+				<li><strong>Channels you already added</strong> · <a href="#watch">Open the channel pane and start watching</a>.</li>
+			</ul>
+			<figure>
+				<a href="screenshots/viewer.png"><img src="screenshots/viewer.png" width="1200" height="760" alt="BBC One playing with the current programme, a progress line and the next programme across the bottom"></a>
+				<figcaption>Press Enter to keep the current and next programmes on screen. Select any screenshot in this manual to see it full size.</figcaption>
+			</figure>
+		</section>
+		<section id="network">
+			<h2>Connect a receiver or import a playlist</h2>
+			<p>Open <strong>File → Channel Search</strong> (<kbd>Ctrl+S</kbd>) and select <strong>Network Streams</strong>. Choose the instructions that match your source.</p>
+			<h3>Enigma2 receiver</h3>
+			<ol>
+				<li>Choose <strong>New Enigma2 receiver…</strong>. Enter your receiver’s network name or IP address. Leave the web and stream ports at 80 and 8001 unless your receiver uses different ports.</li>
+				<li>Click <strong>Load Bouquets</strong>. OpenTVViewer asks the receiver’s OpenWebif interface for its channel lists, called bouquets.</li>
+				<li>Tick the lists you want. Keep <strong>Make each imported bouquet a bouquet here</strong> selected to get a separate tab for each list.</li>
+			</ol>
+			<figure>
+				<a href="screenshots/network.png"><img src="screenshots/network.png" width="760" height="610" alt="Network Streams with receiver.local entered and only Favourites (TV) checked"></a>
+				<figcaption>In this example, only the TV list will be imported. Use your own receiver’s address.</figcaption>
+			</figure>
+			<h3>M3U or M3U8 playlist</h3>
+			<p>Choose <strong>New playlist file…</strong>, give the list a name and click <strong>Choose…</strong> to open the file. Select <strong>Make the playlist a bouquet here</strong> if you want its channels together on one tab.</p>
+			<h3>Finish either import</h3>
+			<p>Click <strong>Import and Scan</strong>. The viewer opens each stream briefly, so a long list can take several minutes. A receiver needs a free tuner during the scan. When it finishes, close Channel Search and <a href="#watch">choose a channel</a>.</p>
+			<p>To refresh a list later, select its existing name under <strong>Source</strong> and scan again. <strong>Remove Source</strong> also removes its channels and the bouquets created by its imports.</p>
+		</section>
+		<section id="satellite">
+			<h2>Scan for satellite channels</h2>
+			<p>Use these steps for a DVB-S or DVB-S2 tuner connected directly to your Linux computer.</p>
+			<h3>Tell the viewer how the dish is connected</h3>
+			<ol>
+				<li>Press <kbd>Ctrl+,</kbd> to open Settings. If the satellite list is empty, open <strong>Satellite database → Choose satellites.xml…</strong> and select an Enigma2 satellite list covering your dish’s position.</li>
+				<li>Open <strong>Tuners</strong>, enable your tuner and choose the cable connection. For a single tuner with its own feed, choose <strong>Its own cable</strong>.</li>
+				<li>For a conventional dish, choose <strong>Universal LNB</strong> under Signal distribution. Find the satellite your dish points at and change <strong>Not connected</strong> to <strong>Direct</strong> or the corresponding DiSEqC switch input.</li>
+				<li>For a Unicable or JESS installation, choose the matching type instead. Give each tuner on the cable its own user band and matching frequency from the equipment label or installer’s notes.</li>
+				<li>Click <strong>Apply</strong>. If you made a mistake, <strong>Restore</strong> discards pending edits in settings and editor windows.</li>
+			</ol>
+			<h3>Find channels</h3>
+			<p>Open <strong>File → Channel Search → Satellite</strong>. Choose your tuner and <strong>All satellites</strong> for a full search. To check a single frequency, choose one satellite, then <strong>Single transponder</strong>. A transponder carries a group of channels.</p>
+			<figure>
+				<a href="screenshots/satellite.png"><img src="screenshots/satellite.png" width="760" height="610" alt="Satellite tab with an example DVB-S2 tuner, All satellites selected and Clear old channels unchecked"></a>
+				<figcaption>All satellites scans every configured position. Choose a specific satellite to enable the Scan menu.</figcaption>
+			</figure>
+			<aside><strong>Before you start</strong> · A search stops playback. Finish any recording first. Leave <strong>Clear old channels on scanned satellites</strong> unchecked to keep channels that are temporarily off air.</aside>
+			<p>Click <strong>Start Search</strong>. Watch the signal indicator and the list of found channels. When the search finishes, close the window.</p>
+		</section>
+		<section id="watch">
+			<h2>Watch TV and check what’s on</h2>
+			<p>Choose <strong>View → Show Channel Pane</strong> if the list is hidden. Select <strong>All channels</strong> at the bottom right, then click a channel to play it. An empty star tab just means you haven’t picked any favourites yet.</p>
+			<ul>
+				<li>Press <kbd>Enter</kbd> for the current and next programmes. Press <kbd>E</kbd> or middle-click for the detailed programme guide. Press <kbd>Esc</kbd> to close the overlay.</li>
+				<li>Double-click the picture to enter or leave full screen. Scroll over the picture to change the volume.</li>
+				<li>Press <kbd>V</kbd> for videotext. Type a three-digit page number, use the left and right arrows for page history, or press <kbd>V</kbd> again to change transparency. Press <kbd>Esc</kbd> to bring the programme display and subtitles back.</li>
+				<li>After watching a file, choose <strong>File → Return to Live TV</strong> to go back to your channel.</li>
+			</ul>
+			<h3>Watch two channels at once</h3>
+			<p>Press <kbd>Ctrl+N</kbd> for another window. Each window has its own sound, pause position and recording controls. Two satellite channels on the same transponder can share one tuner. If a channel is dimmed, another window may already be using the only tuner that can receive it.</p>
+		</section>
+		<section id="lists">
+			<h2>Give channels numbers and group them</h2>
+			<p><strong>Favourites</strong> sets the numbers you type to change channels. A <strong>bouquet</strong> is a separate list, such as Sport or World news. A channel can appear in several bouquets and keep the same favourite number everywhere.</p>
+			<ol>
+				<li>Open <strong>File → Channel Editor</strong> (<kbd>Ctrl+L</kbd>). Type part of a channel name in the filter. Tick another column heading to search that column too.</li>
+				<li>Click the star beside each channel you want to number. Apply any pending edits.</li>
+				<li>Open <strong>File → Bouquet Editor</strong>. Select <strong>Favourites</strong> and drag the handles to set the number order, or use <kbd>Alt+↑</kbd> and <kbd>Alt+↓</kbd>.</li>
+				<li>To make a themed list, click <strong>+</strong> below the bouquets, enter a name and choose <strong>Add Channels…</strong>. Pick from your favourites or all channels. Click <strong>Apply</strong>.</li>
+			</ol>
+			<figure>
+				<a href="screenshots/bouquets.png"><img src="screenshots/bouquets.png" width="980" height="530" alt="Bouquet Editor with World news selected and The Daily, favourite number 8, third in the list"></a>
+				<figcaption>The Daily is third in World news. Press 8 to tune to it because its number comes from Favourites.</figcaption>
+			</figure>
+			<p>Open a bouquet tab at the bottom of the channel pane. Use <kbd>+</kbd> and <kbd>−</kbd> to move through that list. Type a favourite number and press <kbd>Enter</kbd> to jump straight to that channel.</p>
+		</section>
+		<section id="record">
+			<h2>Pause live TV and save a programme</h2>
+			<p>While you watch, the viewer keeps recent TV in a temporary buffer. This is called <strong>timeshift</strong>. Press <kbd>Space</kbd> to pause while the broadcast continues. Press it again to resume where you stopped. Click the bottom timeline to revisit a moment, or click its far right edge to catch up with live TV.</p>
+			<h3>The programme has already started</h3>
+			<p>Choose <strong>Playback → Save Timeshift…</strong>. Check the selected programme and adjust the range, or choose <strong>Whole Buffer</strong> to keep everything still available. Check the file name and click <strong>Save</strong>. You can keep watching while it saves. Anything that has already left the buffer is unavailable.</p>
+			<h3>Record from now on</h3>
+			<p>Press <kbd>R</kbd> to start recording the live broadcast. Press it again to finish. If you’re watching behind live TV and want the earlier part too, use Save Timeshift for that part.</p>
+			<aside><strong>Changing channels ends the recording.</strong> Stopping playback or quitting also ends it. To keep recording while watching something else, try a second window with <kbd>Ctrl+N</kbd>.</aside>
+			<h3>Find and play a recording</h3>
+			<p>Look in <code>~/Videos/OpenTVViewer</code> in your home folder. Under <strong>Settings → Recording</strong> you can change the folder and choose MPEG transport stream (.ts) or Matroska (.mkv). Press <kbd>Ctrl+O</kbd> to open the saved file.</p>
+		</section>
+		<section id="audio">
+			<h2>Choose audio and subtitles</h2>
+			<p>Open <strong>Playback → Audio Track</strong> and pick a language or commentary track. To use it next time, choose <strong>Remember Current Track for This Channel</strong>. Select <strong>Auto</strong> to let the viewer choose again.</p>
+			<p>To prefer a language across channels, move it above <strong>(Broadcaster preference)</strong> in the audio preferences and apply the change. The viewer learns about available tracks as you watch channels.</p>
+			<p>Open <strong>Playback → Subtitles</strong> and choose a DVB or teletext track. You can select a grey track while waiting for the first caption. Choose <strong>Off</strong> to hide captions. In the subtitle settings, use the preview to adjust text size, colour and background.</p>
+		</section>
+		<section id="shortcuts">
+			<h2>Keyboard shortcuts</h2>
+			<p>Press <kbd>P</kbd> in the viewer for the full shortcut list.</p>
+			<table>
+				<thead><tr><th>Action</th><th>Keys</th></tr></thead>
+				<tbody>
+					<tr><td>Search for channels</td><td><kbd>Ctrl+S</kbd></td></tr>
+					<tr><td>Edit channels</td><td><kbd>Ctrl+L</kbd></td></tr>
+					<tr><td>Open settings</td><td><kbd>Ctrl+,</kbd></td></tr>
+					<tr><td>Open a file or a new window</td><td><kbd>Ctrl+O</kbd> or <kbd>Ctrl+N</kbd></td></tr>
+					<tr><td>Toggle full screen</td><td><kbd>F</kbd> or <kbd>F11</kbd></td></tr>
+					<tr><td>Show programme details</td><td><kbd>E</kbd></td></tr>
+					<tr><td>Close the top overlay</td><td><kbd>Esc</kbd></td></tr>
+					<tr><td>Pause or resume</td><td><kbd>Space</kbd></td></tr>
+					<tr><td>Start or stop recording</td><td><kbd>R</kbd></td></tr>
+					<tr><td>Show playback diagnostics</td><td><kbd>Q</kbd></td></tr>
+					<tr><td>Quit the viewer</td><td><kbd>Ctrl+Q</kbd></td></tr>
+				</tbody>
+			</table>
+		</section>
+		<section id="help">
+			<h2>Troubleshooting</h2>
+			<h3>Channel Search has no tuner or satellite</h3>
+			<p>Open <strong>Settings → Tuners</strong> and click <strong>Detect Again</strong> after connecting your adapter. Check that the tuner is enabled and at least one satellite has an input assigned. Click <strong>Apply</strong> before returning to Channel Search.</p>
+			<h3>The receiver doesn’t answer</h3>
+			<p>Try opening OpenWebif in a browser on the same computer. Check the address and web port against the receiver. If lists load but the streams fail, check the stream port and whether the receiver has a tuner free.</p>
+			<h3>I have sound but no picture, or a file won’t play</h3>
+			<p>Press <kbd>Q</kbd> to see playback diagnostics. Under <strong>Settings → Playback</strong>, try software decoding or switch between FFmpeg and GStreamer. Applying playback changes restarts the active channel. For a video file with no audio track, use GStreamer.</p>
+			<p>If the problem continues, <a href="https://github.com/ClemensOSS/OpenTVViewer/issues/new">report the issue</a> with your Linux distribution, OpenTVViewer version, playback backend and the steps that reproduce it. The <a href="https://github.com/ClemensOSS/OpenTVViewer/blob/main/docs/reference.md#logging">technical reference</a> explains how to collect logs.</p>
+		</section>
+		<footer><a href="#top">Back to top ↑</a> · <a href="https://github.com/ClemensOSS/OpenTVViewer">OpenTVViewer on GitHub</a></footer>
+	</main>
+</div>
+</body>
+</html>
