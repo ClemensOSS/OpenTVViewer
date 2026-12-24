@@ -42,7 +42,7 @@ jobs:
       - name: Install Debian build dependencies and viewer test runtime
         run: |
           apt-get build-dep -y --no-install-recommends .
-          apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-qt6 apt-utils gnupg
+          apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-qt6 apt-utils gpg gpg-agent
 
       - name: Build source and binary packages and run the test suite
         run: bash packaging/debian/build.sh
