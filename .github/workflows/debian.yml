@@ -1,4 +1,4 @@
-name: Debian
+name: Debian and Ubuntu
 
 on:
   push:
@@ -16,15 +16,24 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test on Debian ${{ matrix.suite }} amd64
+    name: Build and test on ${{ matrix.os }} ${{ matrix.suite }} amd64
     strategy:
       fail-fast: false
       matrix:
-        suite: [trixie, sid]
-    # A transition in unstable must not block a stable release.
-    continue-on-error: ${{ matrix.suite == 'sid' }}
+        include:
+          - suite: trixie
+            os: Debian
+            image: debian:trixie
+          - suite: sid
+            os: Debian
+            image: debian:sid
+          - suite: resolute
+            os: Ubuntu
+            image: ubuntu:26.04
+    # Only Trixie is required for Debian releases.
+    continue-on-error: ${{ matrix.suite != 'trixie' }}
     runs-on: ubuntu-24.04
-    container: debian:${{ matrix.suite }}
+    container: ${{ matrix.image }}
     timeout-minutes: 45
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -39,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Debian build dependencies and viewer test runtime
+      - name: Install build dependencies and viewer test runtime
         run: |
           apt-get build-dep -y --no-install-recommends .
           apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-qt6 apt-utils gpg gpg-agent
@@ -49,6 +58,10 @@ jobs:
 
       - name: Verify AppImage notice collection for relocated libraries
         run: bash tests/AppImageNoticesTests.sh
+
+      - name: Check Ubuntu runtime dependencies
+        if: matrix.suite == 'resolute'
+        run: apt-get install -y --no-install-recommends ./out/ci/debian/*.deb
 
       - name: Test the signed APT repository with a disposable key
         run: bash tests/DebianRepositoryTests.sh out/ci/debian

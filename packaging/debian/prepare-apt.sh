@@ -30,7 +30,7 @@ touch .nojekyll
 name=${DEBIAN_SUITE:-trixie}
 case "$name" in
 	trixie) pool=pool/main/o/opentvviewer ;;
-	sid) pool=pool/sid/main/o/opentvviewer ;;
+	sid|resolute) pool="pool/$name/main/o/opentvviewer" ;;
 	*) exit 1 ;;
 esac
 suite=dists/$name

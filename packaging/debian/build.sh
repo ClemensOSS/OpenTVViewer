@@ -15,36 +15,52 @@ then
 fi
 grep -Fxq "project(OpenTVViewer VERSION $version LANGUAGES C CXX)" "$sourceDirectory/CMakeLists.txt"
 
-case "${DEBIAN_SUITE:-trixie}" in
+suite=${DEBIAN_SUITE:-trixie}
+case "$suite" in
 	trixie) ;;
 	sid)
 		version="${version}+sid1"
-		(
-			cd "$sourceDirectory"
-			cp /usr/share/doc/libplacebo-dev/copyright licenses/libplacebo/copyright
-			placeboVersion=$(dpkg-query -W -f='${Version}' libplacebo-dev)
-			sed -i "s/libplacebo-dev 7.349.0-3/libplacebo-dev $placeboVersion/" THIRD_PARTY_NOTICES.md
-			{
-				echo "opentvviewer ($version) unstable; urgency=medium"
-				echo
-				echo "  * Build for Debian Sid with the matching libplacebo copyright record."
-				echo
-				echo " -- $(dpkg-parsechangelog -S Maintainer)  $(dpkg-parsechangelog -S Date)"
-				echo
-				cat debian/changelog
-			} > debian/changelog.new
-			mv debian/changelog.new debian/changelog
-		)
+		distribution=unstable
+		target="Debian Sid"
+		noticeOrigin=Debian
+		;;
+	resolute)
+		version="${version}+resolute1"
+		distribution=resolute
+		target="Ubuntu 26.04"
+		noticeOrigin=Ubuntu
+		sed -i "s/2017-2024 libplacebo project/2017-2026 libplacebo project/" "$sourceDirectory/THIRD_PARTY_NOTICES.md"
 		;;
 	*) echo "Unsupported suite: $DEBIAN_SUITE" >&2; exit 1 ;;
 esac
 
+if [[ $suite != trixie ]]
+then
+	(
+		cd "$sourceDirectory"
+		cp /usr/share/doc/libplacebo-dev/copyright licenses/libplacebo/copyright
+		placeboVersion=$(dpkg-query -W -f='${Version}' libplacebo-dev)
+		sed -i "s/from Debian libplacebo-dev 7[.]349[.]0-3/from $noticeOrigin libplacebo-dev $placeboVersion/" THIRD_PARTY_NOTICES.md
+		{
+			echo "opentvviewer ($version) $distribution; urgency=medium"
+			echo
+			echo "  * Build for $target with the matching libplacebo copyright record."
+			echo
+			echo " -- $(dpkg-parsechangelog -S Maintainer)  $(dpkg-parsechangelog -S Date)"
+			echo
+			cat debian/changelog
+		} > debian/changelog.new
+		mv debian/changelog.new debian/changelog
+	)
+fi
+
 (
 	cd "$sourceDirectory"
-	dpkg-buildpackage -us -uc -j"$(nproc)"
+	dpkg-buildpackage -us -uc -j"${BUILD_JOBS:-$(nproc)}"
 )
 
-outputDirectory="$PWD/out/ci/debian"
+outputDirectory="${OUTPUT_DIRECTORY:-$PWD/out/ci/debian}"
+outputDirectory=$(realpath -m "$outputDirectory")
 mkdir -p "$outputDirectory"
 cd "$workDirectory"
 package="opentvviewer_${version}_amd64.deb"
