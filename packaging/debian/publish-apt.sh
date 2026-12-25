@@ -36,15 +36,19 @@ stagePackage()
 }
 
 stagePackage "$artifacts/opentvviewer-trixie-amd64" pool/main/o/opentvviewer "$version"
-if [[ -d "$artifacts/opentvviewer-sid-amd64" ]]
-then
-	stagePackage "$artifacts/opentvviewer-sid-amd64" pool/sid/main/o/opentvviewer "$version+sid1"
-else
-	echo "::warning::No tested Sid build. Publishing Trixie only."
-fi
+for suite in sid resolute
+do
+	directory="$artifacts/opentvviewer-$suite-amd64"
+	if [[ -d "$directory" ]]
+	then
+		stagePackage "$directory" "pool/$suite/main/o/opentvviewer" "$version+${suite}1"
+	else
+		echo "::warning::No tested $suite build. Skipping that suite."
+	fi
+done
 if ! git diff --cached --quiet
 then
 	git -c user.name=ClemensOSS -c user.email=opentvviewer@protonmail.com commit \
-		-m "Publish OpenTVViewer $version for Debian amd64"
+		-m "Publish OpenTVViewer $version for amd64"
 	git push origin HEAD:main
 fi

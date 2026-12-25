@@ -4,7 +4,7 @@ Watch, pause and record live TV on Linux. Tune a satellite dish with a DVB
 adapter, stream from an Enigma2 receiver or import an M3U playlist. You can
 also open a recording without setting up a tuner.
 
-[Install on Debian](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [Illustrated user manual](https://clemensoss.github.io/OpenTVViewer/) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md) · [Support on Ko-fi](https://ko-fi.com/clemensoss)
+[Install on Debian or Ubuntu](#install-on-debian) · [Build from source](#build-from-source) · [Build an AppImage](#build-an-appimage) · [Illustrated user manual](https://clemensoss.github.io/OpenTVViewer/) · [YouTube](https://www.youtube.com/@OpenTVViewer) · [Roadmap](ROADMAP.md) · [Support on Ko-fi](https://ko-fi.com/clemensoss)
 
 ![OpenTVViewer tuned to BBC One HD via satellite, showing The Repair Shop at Christmas and the next programme](docs/screenshots/viewer.png)
 
@@ -18,20 +18,24 @@ the Trixie and Sid packages are built from the same public release tag.
 
 [Contributions](#get-involved) are welcome, whether you write code by hand or use AI.
 
-## Install on Debian
+<a id="install-on-debian"></a>
+
+## Install on Debian or Ubuntu
 
 Choose **one** suite on amd64. Keep `suite=trixie` for Debian 13 (stable)
 or set `suite=sid` for Debian unstable. Trixie is the primary target.
 Sid builds are tested separately and may lag during Debian transitions.
-Existing Trixie installations need no changes.
+On Ubuntu 26.04 LTS, the setup selects the experimental `resolute` suite
+automatically. Check the [archive](https://clemensoss.github.io/apt/) for the
+first published build. Existing Trixie installations need no changes.
 
 The source file includes its signing key. The `sha256sum` line checks the
 download against the expected checksum. If it differs, the commands stop
 before installing the file. Verify the key fingerprint independently.
 
 The [APT preference](https://clemensoss.github.io/apt/clemensoss.pref) below
-gives ClemensOSS **priority 200**, below Debian’s usual **500**. When both
-archives offer a package, APT normally prefers Debian. If the repository
+gives ClemensOSS **priority 200**, below the distribution’s usual **500**. When both
+archives offer a package, APT normally prefers the distribution. If the repository
 is already installed, start at the `printf` line and run `sudo apt update`.
 See [Debian’s pinning rules](https://manpages.debian.org/trixie/apt/apt_preferences.5.en.html)
 for custom priorities and target releases.
@@ -43,13 +47,23 @@ for custom priorities and target releases.
   sudo apt install ca-certificates curl
   work=$(mktemp -d)
   cd "$work"
-  # Choose one suite. Change trixie to sid for Debian unstable.
+  # Set suite=sid for Debian unstable.
   suite=trixie
+  . /etc/os-release
+  if [ "$ID" = ubuntu ]; then
+    suite=$VERSION_CODENAME
+    if [ "$suite" != resolute ]; then
+      echo "Only Ubuntu 26.04 LTS is supported."
+      exit 1
+    fi
+  fi
   case "$suite" in
     trixie) file=clemensoss.sources
             checksum=997730d72223e823389e9322ef133eefd9433a7c0a5edc5b10ff033264cc8654 ;;
     sid)    file=clemensoss-sid.sources
             checksum=3ada532e3403da5abab06c8208563b79c6820553cbb7092acbbf8eae1e395325 ;;
+    resolute) file=clemensoss-resolute.sources
+              checksum=59d8b994ac291b90d24429cc906e419e7ce852ffadd64f4779e9c97a04ab2f73 ;;
     *) exit 1 ;;
   esac
   curl -fsSLO "https://clemensoss.github.io/apt/$file"
@@ -179,7 +193,7 @@ transport stream from the terminal.
 
 ## Build an AppImage
 
-I publish Debian packages only. You’re welcome to build and share your own
+I publish .deb packages for Debian and Ubuntu. You’re welcome to build and share your own
 AppImage under the [redistribution terms](#redistribution).
 
 The [AppImage script](packaging/appimage/build-appimage.sh) bundles the
@@ -210,7 +224,7 @@ Run `./OpenTVViewer-x86_64.AppImage` from the current directory to start the vie
 You’re welcome to copy, modify and redistribute OpenTVViewer under the
 [GNU GPL v3 or later](LICENSE).
 
-I’m responsible for the Debian packages I publish. They contain mainly
+I’m responsible for the .deb packages I publish. They contain mainly
 OpenTVViewer code and assets. The viewer and inspector use shared libraries
 installed separately by APT. The viewer also compiles in code from libplacebo
 headers, which the package includes with their [licence and attribution](THIRD_PARTY_NOTICES.md#libplacebo).
@@ -232,7 +246,7 @@ the maintainer’s available time and community contributions. The
 
 ## Get involved
 
-I maintain packages only for Debian, with a focus on **Debian stable**.
+I focus on **Debian stable** and also build for Sid and Ubuntu 26.04 LTS.
 Packages for other distributions are welcome, either as contributions to
 this repository or in a separate project. If you maintain a package elsewhere,
 please open an issue with a link so others can find it.
@@ -251,7 +265,7 @@ issue when there is one and describe how you tested the change.
 - [User manual](docs/index.html) (open the local HTML file in a browser)
 - [Technical reference](docs/reference.md) · [FFmpeg and GStreamer](docs/playback-backends.md)
 - [Logs and troubleshooting](docs/reference.md#logging) · [Channel files and Enigma2 compatibility](docs/reference.md#data-and-compatibility)
-- [Debian packages and releases](docs/debian-releases.md) · [Packaging](docs/reference.md#packaging)
+- [Debian and Ubuntu releases](docs/debian-releases.md) · [Packaging](docs/reference.md#packaging)
 - [GPL-3.0-or-later](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Read the notices in **Help → About OpenTVViewer → Licences and third-party
