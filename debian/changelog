@@ -1,3 +1,10 @@
+opentvviewer (0.5.4) trixie; urgency=medium
+
+  * Build and publish Ubuntu 26.04 LTS packages in the Resolute APT suite.
+  * Add an illustrated user manual and document GPU decoding checks.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Fri, 25 Dec 2026 17:55:50 +0100
+
 opentvviewer (0.5.3) trixie; urgency=medium
 
   * Keep the Favourites menu open when selecting bouquets on Qt 6.11.
