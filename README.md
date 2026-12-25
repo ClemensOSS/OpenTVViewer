@@ -142,7 +142,11 @@ in **Add Channels** to choose which one to keep in your bouquet.
 ## Build from source
 
 Use CMake 3.24 or newer and a C++20 compiler. The [Debian package manifest](debian/control)
-lists build and runtime dependencies. On Debian 13, install them from the
+lists build and runtime dependencies. Ubuntu 26.04 LTS (amd64) has an
+[experimental package build and Docker instructions](docs/debian-releases.md#ubuntu-2604-lts).
+Ubuntu 24.04 LTS ships older versions of Qt and libplacebo than this build requires.
+
+On Debian 13, install the dependencies from the
 repository root. These commands also prepare the system for an AppImage build.
 
 ```sh
