@@ -99,7 +99,7 @@ Window
 		channelList.currentIndex = -1
 	}
 
-	FolderDialog
+	DesktopFolderDialog
 	{
 		id: piconFolderDialog
 		property string piconSet: "primary"

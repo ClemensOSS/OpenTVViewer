@@ -180,6 +180,7 @@ qt_add_qml_module(opentv-inspector
 		src/app/qml/WindowCloseGuard.qml
 		src/app/qml/AudioPreferencesSettingsPage.qml
 		src/app/qml/ConditionalAccessSettingsPage.qml
+		src/app/qml/DesktopFolderDialog.qml
 		src/app/qml/DesktopScrollBar.qml
 		src/app/qml/ReorderableListView.qml
 		src/app/qml/DisplayBackendSettingsPage.qml
@@ -288,6 +289,7 @@ qt_add_qml_module(opentv-viewer
 		src/app/qml/WindowCloseGuard.qml
 		src/app/qml/AudioPreferencesSettingsPage.qml
 		src/app/qml/ConditionalAccessSettingsPage.qml
+		src/app/qml/DesktopFolderDialog.qml
 		src/app/qml/DesktopScrollBar.qml
 		src/app/qml/ReorderableListView.qml
 		src/app/qml/DisplayBackendSettingsPage.qml
@@ -438,6 +440,7 @@ if(BUILD_TESTING)
 		QML_FILES
 			src/app/qml/LicenseDialog.qml
 			src/app/qml/UiMetrics.qml
+			src/app/qml/DesktopFolderDialog.qml
 			src/app/qml/DesktopScrollBar.qml
 			src/app/qml/ReorderableListView.qml
 			src/app/qml/ChannelProgrammeToolTip.qml
