@@ -3,9 +3,13 @@ name: Debian and Ubuntu
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a version tag (started by Release)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,6 +60,10 @@ jobs:
       - name: Build source and binary packages and run the test suite
         run: bash packaging/debian/build.sh
 
+      - name: Test release version selection and package metadata
+        if: matrix.suite == 'trixie'
+        run: bash tests/ReleaseVersionTests.sh
+
       - name: Verify AppImage notice collection for relocated libraries
         run: bash tests/AppImageNoticesTests.sh
 
@@ -76,25 +84,33 @@ jobs:
           compression-level: 0
 
   release:
-    name: Prepare a draft release
+    name: Publish GitHub release
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: inputs.publish && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Require the latest version tag on main
+        run: bash packaging/debian/release-tag.sh --verify
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: opentvviewer-trixie-amd64
 
-      - name: Attach the tested packages to a draft
+      - name: Publish the tested packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --generate-notes --title "OpenTVViewer $GITHUB_REF_NAME" \
+            --verify-tag --latest --generate-notes --title "OpenTVViewer $GITHUB_REF_NAME" \
             ./*.deb ./*.dsc ./*.tar.xz SHA256SUMS
 
   publish-apt:
