@@ -3595,7 +3595,7 @@ bool AppController::importPiconFolder(
 			}
 			if (result.inspection.files.isEmpty())
 			{
-				setStatus(tr("The selected folder contains no SRP picons"));
+				setStatus(tr("The selected folder contains no SRP/SNP picons"));
 				return;
 			}
 

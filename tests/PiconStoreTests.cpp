@@ -111,5 +111,36 @@ int main()
 	assert(store.installedFileCount() == 1);
 	assert(QImage(QDir(store.directoryPath()).filePath(assignedFileName))
 		.pixelColor(0, 0) == QColor(Qt::blue));
+	const auto namePack = QDir(temporaryDirectory.path()).filePath(
+		QStringLiteral("names"));
+	assert(QDir {}.mkpath(namePack));
+	const auto demoPath = QDir(namePack).filePath(QStringLiteral("DemoHD.PNG"));
+	assert(picon.save(demoPath));
+	assert(picon.save(QDir(namePack).filePath(QStringLiteral("artsandcraftsplusstar.png"))));
+	assert(picon.save(QDir(namePack).filePath(QStringLiteral("Été TV.png"))));
+	const auto names = store.inspectFolder(namePack);
+	assert(names.files.size() == 3);
+	auto namedChannel = channel;
+	namedChannel.name = QStringLiteral("Arts & Crafts+* UHD");
+	assert(store.matchingFiles({namedChannel}, names.files).contains(
+		QStringLiteral("artsandcraftsplusstar.png")));
+	namedChannel.name = QStringLiteral("ÉTÉ TV");
+	assert(store.matchingFiles({namedChannel}, names.files).contains(
+		QStringLiteral("été tv.png")));
+	const auto identity = channelIdentity(channel);
+	assert(store.resolve({channel}, names.files).value(identity).toLocalFile() == demoPath);
+	auto mixed = names.files;
+	mixed.insert(assignedFileName, assignmentPath);
+	assert(store.resolve({channel}, mixed).value(identity).toLocalFile() == assignmentPath);
+	assert(store.matchingFiles({movedChannel}, mixed).contains(assignedFileName));
+	assert(store.resolve({channel}, mixed, {{identity, demoPath}})
+		.value(identity).toLocalFile() == demoPath);
+	assert(store.applyChannelChanges({channel}, names.files, {}, error));
+	assert(store.matchingInstalledFiles({channel}).contains(QStringLiteral("demohd.png")));
+	assert(store.resolve({channel}).value(identity).toLocalFile()
+		== QDir(store.directoryPath()).filePath(QStringLiteral("demohd.png")));
+	assert(store.applyChannelChanges({channel}, {}, {{identity, assignmentPath}}, error));
+	assert(store.resolve({channel}).value(identity).toLocalFile()
+		== QDir(store.directoryPath()).filePath(assignedFileName));
 	return 0;
 }

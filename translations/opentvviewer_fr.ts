@@ -388,8 +388,8 @@
     </message>
     <message>
         <location filename="../src/app/AppController.cpp" line="3532"/>
-        <source>The selected folder contains no SRP picons</source>
-        <translation>Le dossier sélectionné ne contient aucun picon SRP</translation>
+        <source>The selected folder contains no SRP/SNP picons</source>
+        <translation>Le dossier sélectionné ne contient aucun picon SRP/SNP</translation>
     </message>
     <message>
         <location filename="../src/app/AppController.cpp" line="3554"/>
@@ -1052,13 +1052,13 @@
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="107"/>
-        <source>Import primary Enigma2 SRP picon folder</source>
-        <translation>Importer le dossier picon Enigma2 SRP principal</translation>
+        <source>Import primary Enigma2 SRP/SNP picon folder</source>
+        <translation>Importer le dossier picon Enigma2 SRP/SNP principal</translation>
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="108"/>
-        <source>Import secondary Enigma2 SRP picon folder</source>
-        <translation>Importer le dossier picon Enigma2 SRP secondaire</translation>
+        <source>Import secondary Enigma2 SRP/SNP picon folder</source>
+        <translation>Importer le dossier picon Enigma2 SRP/SNP secondaire</translation>
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="122"/>

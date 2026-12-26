@@ -52,7 +52,5 @@ public:
 		QString& error) const;
 
 private:
-	[[nodiscard]] QHash<QString, QString> availableFiles() const;
-
 	QString _directoryPath;
 };

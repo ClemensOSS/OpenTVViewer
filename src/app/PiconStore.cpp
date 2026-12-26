@@ -156,6 +156,98 @@ namespace
 			.arg(entry.serviceId)
 			.arg(entry.dvbNamespace & 0xffff0000U);
 	}
+
+	[[nodiscard]] QStringList serviceNameCandidates(QString name)
+	{
+		static const QRegularExpression nonAsciiLettersOrDigits {
+			QStringLiteral("[^a-z0-9]")
+		};
+		static const QRegularExpression qualitySuffix {
+			QStringLiteral("(?:fhd|uhd|hd|sd|4k)$")
+		};
+		name = name.trimmed().normalized(QString::NormalizationForm_C).toCaseFolded();
+		auto compact = name;
+		compact.replace(QLatin1Char {'&'}, QStringLiteral("and"));
+		compact.replace(QLatin1Char {'+'}, QStringLiteral("plus"));
+		compact.replace(QLatin1Char {'*'}, QStringLiteral("star"));
+		compact.remove(nonAsciiLettersOrDigits);
+		QStringList candidates {name, compact};
+		candidates.append(name.remove(qualitySuffix).trimmed());
+		candidates.append(compact.remove(qualitySuffix));
+		candidates.removeAll(QString {});
+		candidates.removeDuplicates();
+		return candidates;
+	}
+
+	class PiconIndex
+	{
+	public:
+		explicit PiconIndex(const QHash<QString, QString>& files)
+		{
+			for (auto file = files.cbegin(); file != files.cend(); ++file)
+			{
+				const auto& name = file.key();
+				if (!isServiceReferenceFileName(name))
+				{
+					_serviceNames.insert(QFileInfo(name).completeBaseName()
+						.normalized(QString::NormalizationForm_C).toCaseFolded(), name);
+					continue;
+				}
+				_references.insert(name.toCaseFolded(), name);
+				const auto normalized = normalizedServiceReferenceFileName(name).toCaseFolded();
+				if (!normalized.isEmpty() && !_references.contains(normalized))
+				{
+					_references.insert(normalized, name);
+				}
+				const auto key = movedServiceKey(name);
+				if (!key.isEmpty())
+				{
+					if (_movedServices.contains(key))
+					{
+						_movedServices.insert(key, {});
+					}
+					else
+					{
+						_movedServices.insert(key, name);
+					}
+				}
+			}
+		}
+
+		[[nodiscard]] QString match(const ChannelEntry& entry) const
+		{
+			for (const auto& candidate : PiconStore::candidateFileNames(entry))
+			{
+				const auto name = _references.value(candidate.toCaseFolded());
+				if (!name.isEmpty())
+				{
+					return name;
+				}
+			}
+			const auto moved = _movedServices.value(movedServiceKey(entry));
+			if (!moved.isEmpty())
+			{
+				return moved;
+			}
+			if (!_serviceNames.isEmpty())
+			{
+				for (const auto& candidate : serviceNameCandidates(entry.name))
+				{
+					const auto name = _serviceNames.value(candidate);
+					if (!name.isEmpty())
+					{
+						return name;
+					}
+				}
+			}
+			return {};
+		}
+
+	private:
+		QHash<QString, QString> _references;
+		QHash<QString, QString> _movedServices;
+		QHash<QString, QString> _serviceNames;
+	};
 }
 
 PiconStore::PiconStore(QString directoryPath)
@@ -219,12 +311,15 @@ PiconFolderInspection PiconStore::inspectFolder(
 		QDir::Name);
 	for (const auto& file : files)
 	{
-		if (!isServiceReferenceFileName(file.fileName()))
+		if (file.suffix().compare(QStringLiteral("png"), Qt::CaseInsensitive) != 0
+			|| file.completeBaseName().trimmed().isEmpty())
 		{
 			++result.ignoredFileCount;
 			continue;
 		}
-		const auto canonicalName = file.completeBaseName().toUpper()
+		const auto canonicalName = (isServiceReferenceFileName(file.fileName())
+			? file.completeBaseName().toUpper()
+			: file.completeBaseName().toLower())
 			+ QStringLiteral(".png");
 		result.files.insert(canonicalName, file.absoluteFilePath());
 	}
@@ -235,51 +330,11 @@ QHash<QString, QString> PiconStore::matchingFiles(
 	const QVector<ChannelEntry>& entries,
 	const QHash<QString, QString>& files) const
 {
-	QHash<QString, QString> fileNamesByAlias;
-	QHash<QString, QString> uniqueMovedServiceFileNames;
-	for (auto iterator = files.cbegin(); iterator != files.cend(); ++iterator)
-	{
-		fileNamesByAlias.insert(iterator.key().toCaseFolded(), iterator.key());
-		const auto normalizedName = normalizedServiceReferenceFileName(
-			iterator.key());
-		if (!normalizedName.isEmpty())
-		{
-			fileNamesByAlias.insert(
-				normalizedName.toCaseFolded(),
-				iterator.key());
-		}
-		const auto movedKey = movedServiceKey(iterator.key());
-		if (movedKey.isEmpty())
-		{
-			continue;
-		}
-		if (!uniqueMovedServiceFileNames.contains(movedKey))
-		{
-			uniqueMovedServiceFileNames.insert(movedKey, iterator.key());
-		}
-		else if (uniqueMovedServiceFileNames.value(movedKey) != iterator.key())
-		{
-			uniqueMovedServiceFileNames.insert(movedKey, {});
-		}
-	}
-
+	const PiconIndex index(files);
 	QHash<QString, QString> matching;
 	for (const auto& entry : entries)
 	{
-		QString matchingFileName;
-		for (const auto& candidate : candidateFileNames(entry))
-		{
-			matchingFileName = fileNamesByAlias.value(candidate.toCaseFolded());
-			if (!matchingFileName.isEmpty())
-			{
-				break;
-			}
-		}
-		if (matchingFileName.isEmpty())
-		{
-			matchingFileName = uniqueMovedServiceFileNames.value(
-				movedServiceKey(entry));
-		}
+		const auto matchingFileName = index.match(entry);
 		if (!matchingFileName.isEmpty())
 		{
 			matching.insert(matchingFileName, files.value(matchingFileName));
@@ -291,48 +346,7 @@ QHash<QString, QString> PiconStore::matchingFiles(
 QHash<QString, QString> PiconStore::matchingInstalledFiles(
 	const QVector<ChannelEntry>& entries) const
 {
-	QHash<QString, QString> installedFiles;
-	const QDir directory(_directoryPath);
-	for (const auto& file : directory.entryInfoList(
-		QDir::Files | QDir::Readable | QDir::NoDotAndDotDot,
-		QDir::Name))
-	{
-		if (file.suffix().compare(
-			QStringLiteral("png"),
-			Qt::CaseInsensitive) == 0)
-		{
-			installedFiles.insert(file.fileName(), file.absoluteFilePath());
-		}
-	}
-	return matchingFiles(entries, installedFiles);
-}
-
-QHash<QString, QString> PiconStore::availableFiles() const
-{
-	QHash<QString, QString> filesByNormalizedName;
-	const QDir directory(_directoryPath);
-	for (const auto& file : directory.entryInfoList(
-		QDir::Files | QDir::Readable | QDir::NoDotAndDotDot,
-		QDir::Name))
-	{
-		if (file.suffix().compare(
-			QStringLiteral("png"),
-			Qt::CaseInsensitive) == 0)
-		{
-			filesByNormalizedName.insert(
-				file.fileName().toCaseFolded(),
-				file.absoluteFilePath());
-			const auto normalizedName = normalizedServiceReferenceFileName(
-				file.fileName());
-			if (!normalizedName.isEmpty())
-			{
-				filesByNormalizedName.insert(
-					normalizedName.toCaseFolded(),
-					file.absoluteFilePath());
-			}
-		}
-	}
-	return filesByNormalizedName;
+	return matchingFiles(entries, inspectFolder(_directoryPath).files);
 }
 
 QHash<QString, QUrl> PiconStore::resolve(
@@ -340,46 +354,8 @@ QHash<QString, QUrl> PiconStore::resolve(
 	const std::optional<QHash<QString, QString>>& replacement,
 	const QHash<QString, QString>& stagedAssignments) const
 {
-	const auto stagedImports = replacement.value_or(QHash<QString, QString> {});
-	auto filesByNormalizedName = !replacement
-		? availableFiles()
-		: QHash<QString, QString> {};
-	for (auto iterator = stagedImports.cbegin();
-		iterator != stagedImports.cend();
-		++iterator)
-	{
-		filesByNormalizedName.insert(
-			iterator.key().toCaseFolded(),
-			iterator.value());
-		const auto normalizedName = normalizedServiceReferenceFileName(
-			iterator.key());
-		if (!normalizedName.isEmpty())
-		{
-			filesByNormalizedName.insert(
-				normalizedName.toCaseFolded(),
-				iterator.value());
-		}
-	}
-	QHash<QString, QString> uniqueMovedServiceFiles;
-	for (auto iterator = filesByNormalizedName.cbegin();
-		iterator != filesByNormalizedName.cend();
-		++iterator)
-	{
-		const auto key = movedServiceKey(iterator.key());
-		if (key.isEmpty())
-		{
-			continue;
-		}
-		if (!uniqueMovedServiceFiles.contains(key))
-		{
-			uniqueMovedServiceFiles.insert(key, iterator.value());
-		}
-		else if (uniqueMovedServiceFiles.value(key) != iterator.value())
-		{
-			uniqueMovedServiceFiles.insert(key, {});
-		}
-	}
-
+	const auto files = replacement ? *replacement : inspectFolder(_directoryPath).files;
+	const PiconIndex index(files);
 	QHash<QString, QUrl> resolved;
 	for (const auto& entry : entries)
 	{
@@ -391,24 +367,10 @@ QHash<QString, QUrl> PiconStore::resolve(
 			resolved.insert(identity, QUrl::fromLocalFile(assignment.value()));
 			continue;
 		}
-		for (const auto& candidate : candidateFileNames(entry))
+		const auto fileName = index.match(entry);
+		if (!fileName.isEmpty())
 		{
-			const auto path = filesByNormalizedName.constFind(
-				candidate.toCaseFolded());
-			if (path != filesByNormalizedName.cend())
-			{
-				resolved.insert(identity, QUrl::fromLocalFile(path.value()));
-				break;
-			}
-		}
-		if (!resolved.contains(identity))
-		{
-			const auto path = uniqueMovedServiceFiles.value(
-				movedServiceKey(entry));
-			if (!path.isEmpty())
-			{
-				resolved.insert(identity, QUrl::fromLocalFile(path));
-			}
+			resolved.insert(identity, QUrl::fromLocalFile(files.value(fileName)));
 		}
 	}
 	return resolved;

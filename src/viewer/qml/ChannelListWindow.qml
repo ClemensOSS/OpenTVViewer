@@ -104,8 +104,8 @@ Window
 		id: piconFolderDialog
 		property string piconSet: "primary"
 		title: piconSet === "primary"
-			? qsTr("Import primary Enigma2 SRP picon folder")
-			: qsTr("Import secondary Enigma2 SRP picon folder")
+			? qsTr("Import primary Enigma2 SRP/SNP picon folder")
+			: qsTr("Import secondary Enigma2 SRP/SNP picon folder")
 		onAccepted:
 		{
 			channelWindow.controller.importPiconFolder(
