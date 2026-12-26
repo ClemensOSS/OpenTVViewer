@@ -307,7 +307,6 @@ Item
 					{
 						id: channelRow
 						required property string name
-						required property string nameDetail
 						required property string channelType
 						required property string channelIdentity
 						required property url picon
@@ -340,11 +339,10 @@ Item
 								? panel.palette.alternateBase
 								: panel.palette.base
 						Accessible.role: Accessible.ListItem
-						Accessible.name: (channelRow.channelNumber < 0
+						Accessible.name: channelRow.channelNumber < 0
 							? channelRow.name
 							: qsTr("%1, %2").arg(
-								channelRow.channelNumber).arg(channelRow.name))
-							+ (channelRow.nameDetail ? ", " + channelRow.nameDetail : "")
+								channelRow.channelNumber).arg(channelRow.name)
 						Accessible.selected: active
 
 						HoverHandler
@@ -442,19 +440,6 @@ Item
 								color: channelRow.textColor
 							}
 						}
-
-						Label
-						{
-							visible: channelRow.nameDetail.length > 0
-							Layout.maximumWidth: channelRow.width * 0.4
-							text: channelRow.nameDetail
-							textFormat: Text.PlainText
-							elide: Text.ElideRight
-							font.pixelSize: Math.round(Qt.application.font.pixelSize * 0.85)
-							color: channelRow.textColor
-							opacity: 0.8
-						}
-
 					}
 
 					Label

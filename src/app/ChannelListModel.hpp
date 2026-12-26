@@ -49,8 +49,7 @@ public:
 		SecondaryPiconRole,
 		SourceIndexRole,
 		// The channel's 0-based place in the Favourites list, or -1.
-		FavouriteNumberRole,
-		NameDetailRole
+		FavouriteNumberRole
 	};
 
 	explicit ChannelListModel(QObject *parent = nullptr);
@@ -102,7 +101,6 @@ private:
 
 	QVector<ChannelEntry> _entries;
 	QVector<int> _visibleRows;
-	QHash<QString, int> _nameCounts;
 	QString _filterText;
 	QSet<QString> _filterColumns {QStringLiteral("name")};
 	QSet<QString> _favouriteIdentities;

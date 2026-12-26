@@ -16,12 +16,12 @@ int main()
 	stream.streamUrl = QStringLiteral("http://example.test/news");
 	routes.setEntries({satellite, satellite, stream});
 	assert(routes.count() == 2);
-	assert(routes.index(0).data(ChannelListModel::NameDetailRole).toString()
-		== QStringLiteral("19.2°E · 42"));
-	assert(routes.index(1).data(ChannelListModel::NameDetailRole).toString()
-		== QStringLiteral("Receiver · 42"));
+	assert(routes.index(0).data(ChannelListModel::NameRole).toString() == satellite.name);
+	assert(routes.index(1).data(ChannelListModel::NameRole).toString() == satellite.name);
+	assert(routes.index(0).data(ChannelListModel::IdentityRole)
+		!= routes.index(1).data(ChannelListModel::IdentityRole));
 	assert(routes.removeVisibleRow(1));
-	assert(routes.index(0).data(ChannelListModel::NameDetailRole).toString().isEmpty());
+	assert(routes.count() == 1);
 
 	ChannelListModel model;
 	model.setEntries({

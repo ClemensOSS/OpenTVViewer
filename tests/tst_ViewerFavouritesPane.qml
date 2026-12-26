@@ -141,7 +141,7 @@ TestCase
 		}
 		channels.append({
 			name: "Channel", channelType: "TV", channelIdentity: "channel",
-			nameDetail: "", picon: "", favouriteNumber: 0
+			picon: "", favouriteNumber: 0
 		})
 		const list = findChild(pane, "favouritesChannelList")
 		tryVerify(() => list.itemAtIndex(0) !== null)
@@ -217,7 +217,7 @@ TestCase
 				name: "Channel " + index,
 				channelType: "TV",
 				channelIdentity: "channel-" + index,
-				nameDetail: "", picon: "",
+				picon: "",
 				favouriteNumber: index
 			})
 		}
@@ -256,7 +256,7 @@ TestCase
 		{
 			channels.append({
 				name: identity, channelType: "TV", channelIdentity: identity,
-				nameDetail: "", picon: "", favouriteNumber: channels.count
+				picon: "", favouriteNumber: channels.count
 			})
 		}
 		const list = findChild(pane, "favouritesChannelList")
@@ -288,7 +288,7 @@ TestCase
 
 		newsChannels.append({
 			name: "News", channelType: "TV", channelIdentity: "news",
-			nameDetail: "", picon: "", favouriteNumber: 4
+			picon: "", favouriteNumber: 4
 		})
 		controller.bouquets = [
 			{ id: "b1", displayName: "News", icon: "", count: 1, model: newsChannels },
