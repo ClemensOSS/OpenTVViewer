@@ -102,6 +102,19 @@ it the active channel and highlights it in every tab; startup selects the
 remembered channel when available and otherwise the first available favourite.
 The window title shows the active channel.
 
+### Channel picons
+
+In **Channel Editor → Picons**, select a folder for the primary or secondary
+set. Place the PNG files directly in that folder. Each import replaces the
+selected set, so keep service reference (SRP) and service name (SNP) files
+together if you want both. A manual assignment takes priority. Automatic
+matching tries SRP first, then the channel name. For example, `Demo HD` can
+use `demo hd.png`, `demohd.png` or `demo.png`, in that order.
+
+**Clear** removes the selected set, including manual assignments.
+**Restore** undoes pending changes. **Apply** saves them to the viewer's
+own picon folders and leaves the original import folder untouched.
+
 ## Timeshift and recording
 
 The bottom bar pauses and resumes timeshift playback (also Space). Pausing

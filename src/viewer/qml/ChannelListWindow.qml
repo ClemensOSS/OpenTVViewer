@@ -99,13 +99,13 @@ Window
 		channelList.currentIndex = -1
 	}
 
-	FolderDialog
+	DesktopFolderDialog
 	{
 		id: piconFolderDialog
 		property string piconSet: "primary"
 		title: piconSet === "primary"
-			? qsTr("Import primary Enigma2 SRP picon folder")
-			: qsTr("Import secondary Enigma2 SRP picon folder")
+			? qsTr("Import primary Enigma2 SRP/SNP picon folder")
+			: qsTr("Import secondary Enigma2 SRP/SNP picon folder")
 		onAccepted:
 		{
 			channelWindow.controller.importPiconFolder(
@@ -311,6 +311,21 @@ Window
 		}
 	}
 
+	component ClearPiconsButton: ToolButton
+	{
+		required property string piconSet
+		required property bool hasPicons
+
+		text: qsTr("Clear")
+		enabled: hasPicons && !channelWindow.controller.piconImportActive
+		Accessible.name: piconSet === "primary"
+			? qsTr("Clear primary picons")
+			: qsTr("Clear secondary picons")
+		ToolTip.visible: hovered
+		ToolTip.text: qsTr("Apply removes all picons and manual assignments in this set.")
+		onClicked: channelWindow.controller.clearPiconSet(piconSet)
+	}
+
 	component PiconPreviewButton: ToolButton
 	{
 		id: previewButton
@@ -510,6 +525,13 @@ Window
 								.arg(channelWindow.controller.primaryAssignedPiconCount)
 							opacity: 0.75
 						}
+
+						ClearPiconsButton
+						{
+							piconSet: "primary"
+							hasPicons: channelWindow.controller.primaryPiconCount > 0
+								|| channelWindow.controller.primaryAssignedPiconCount > 0
+						}
 					}
 
 					RowLayout
@@ -550,6 +572,13 @@ Window
 								.arg(channelWindow.controller.secondaryPiconCount)
 								.arg(channelWindow.controller.secondaryAssignedPiconCount)
 							opacity: 0.75
+						}
+
+						ClearPiconsButton
+						{
+							piconSet: "secondary"
+							hasPicons: channelWindow.controller.secondaryPiconCount > 0
+								|| channelWindow.controller.secondaryAssignedPiconCount > 0
 						}
 					}
 				}

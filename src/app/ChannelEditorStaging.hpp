@@ -9,6 +9,7 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <optional>
 
 // What the Channel Editor has changed but not applied, besides the edited
 // channel list itself, and the applied state it started from, so Restore
@@ -18,9 +19,9 @@ struct ChannelEditorStaging
 	// Favourite changes, keyed by list id (DefaultBouquetId).
 	QHash<QString, QStringList> favouriteAdditions;
 	QHash<QString, QSet<QString>> favouriteRemovals;
-	// Picon files to import and picons to assign, by channel identity.
-	QHash<QString, QString> primaryPiconImports;
-	QHash<QString, QString> secondaryPiconImports;
+	// An absent pack keeps installed files. An empty replacement clears them.
+	std::optional<QHash<QString, QString>> primaryPiconImports;
+	std::optional<QHash<QString, QString>> secondaryPiconImports;
 	QHash<QString, QString> primaryPiconAssignments;
 	QHash<QString, QString> secondaryPiconAssignments;
 
@@ -38,7 +39,7 @@ struct ChannelEditorStaging
 
 	[[nodiscard]] bool hasPiconChanges() const
 	{
-		return !primaryPiconImports.isEmpty() || !secondaryPiconImports.isEmpty()
+		return primaryPiconImports.has_value() || secondaryPiconImports.has_value()
 			|| !primaryPiconAssignments.isEmpty() || !secondaryPiconAssignments.isEmpty();
 	}
 
@@ -50,8 +51,8 @@ struct ChannelEditorStaging
 
 	void clearPiconChanges()
 	{
-		primaryPiconImports.clear();
-		secondaryPiconImports.clear();
+		primaryPiconImports.reset();
+		secondaryPiconImports.reset();
 		primaryPiconAssignments.clear();
 		secondaryPiconAssignments.clear();
 	}

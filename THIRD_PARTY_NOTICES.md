@@ -26,6 +26,11 @@ dependencies you include. Versions and licence terms can change.
 
 ## AppImage runtime and launcher
 
+The AppImage bundles the Qt 6 XDG Desktop Portal platform theme from
+Debian's `qt6-xdgdesktopportal-platformtheme` package (qt6-base).
+Its file picker implementation is copyright 2017–2018 Red Hat, Inc.
+The generated package notices include its copyright record and the LGPL v3 text.
+
 The automatic amd64 build uses [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy/releases/tag/1-alpha-20251107-1)
 and its [Qt plugin](https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/tag/1-alpha-20250213-1)
 to generate the launcher. It embeds the [AppImage type 2 runtime](https://github.com/AppImage/type2-runtime/tree/20251108)

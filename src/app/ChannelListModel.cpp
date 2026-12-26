@@ -41,21 +41,6 @@ QVariant ChannelListModel::data(const QModelIndex& index, int role) const
 	switch (role)
 	{
 		case NameRole: return entry.name;
-		case NameDetailRole:
-		{
-			if (_nameCounts.value(entry.name) < 2)
-			{
-				return QString {};
-			}
-			const auto source = isStreamChannel(entry) || entry.satellitePosition == 0
-				? entry.satelliteName
-				: QStringLiteral("%1°%2")
-					.arg(std::abs(entry.satellitePosition) / 10.0, 0, 'f', 1)
-					.arg(entry.satellitePosition < 0 ? QLatin1Char {'W'} : QLatin1Char {'E'});
-			return entry.serviceId > 0
-				? QStringLiteral("%1 · %2").arg(source).arg(entry.serviceId)
-				: source;
-		}
 		case ProviderRole: return entry.provider;
 		case SatelliteNameRole: return entry.satelliteName;
 		case TypeRole: return entry.type;
@@ -111,7 +96,6 @@ QHash<int, QByteArray> ChannelListModel::roleNames() const
 {
 	return {
 		{NameRole, QByteArrayLiteral("name")},
-		{NameDetailRole, QByteArrayLiteral("nameDetail")},
 		{ProviderRole, QByteArrayLiteral("provider")},
 		{SatelliteNameRole, QByteArrayLiteral("satelliteName")},
 		{TypeRole, QByteArrayLiteral("channelType")},
@@ -487,10 +471,8 @@ bool ChannelListModel::removeVisibleRow(int row)
 void ChannelListModel::rebuildVisibleRows()
 {
 	_visibleRows.clear();
-	_nameCounts.clear();
 	for (int index = 0; index < _entries.size(); ++index)
 	{
-		++_nameCounts[_entries[index].name];
 		if (matchesFilter(_entries[index]))
 		{
 			_visibleRows.push_back(index);

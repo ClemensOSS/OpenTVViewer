@@ -9,6 +9,8 @@
 #include <QUrl>
 #include <QVector>
 
+#include <optional>
+
 struct PiconFolderInspection
 {
 	QHash<QString, QString> files;
@@ -36,9 +38,8 @@ public:
 		const QVector<ChannelEntry>& entries) const;
 	[[nodiscard]] QHash<QString, QUrl> resolve(
 		const QVector<ChannelEntry>& entries,
-		const QHash<QString, QString>& stagedImports = {},
-		const QHash<QString, QString>& stagedAssignments = {},
-		bool includeInstalledFiles = true) const;
+		const std::optional<QHash<QString, QString>>& replacement = {},
+		const QHash<QString, QString>& stagedAssignments = {}) const;
 	[[nodiscard]] bool apply(
 		const QHash<QString, QString>& files,
 		QString& error,
@@ -46,12 +47,10 @@ public:
 		const QSet<QString>& retainedFileNames = {}) const;
 	[[nodiscard]] bool applyChannelChanges(
 		const QVector<ChannelEntry>& entries,
-		QHash<QString, QString> files,
+		std::optional<QHash<QString, QString>> replacement,
 		const QHash<QString, QString>& assignments,
 		QString& error) const;
 
 private:
-	[[nodiscard]] QHash<QString, QString> availableFiles() const;
-
 	QString _directoryPath;
 };

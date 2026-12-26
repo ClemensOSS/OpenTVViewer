@@ -84,7 +84,7 @@ Window
 		}
 	}
 
-	FolderDialog
+	DesktopFolderDialog
 	{
 		id: timeshiftFolderDialog
 		title: qsTr("Select timeshift storage folder")
@@ -99,7 +99,7 @@ Window
 		}
 	}
 
-	FolderDialog
+	DesktopFolderDialog
 	{
 		id: recordingFolderDialog
 		title: qsTr("Select recordings folder")

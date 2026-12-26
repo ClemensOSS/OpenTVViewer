@@ -4,6 +4,18 @@
 <context>
     <name>AppController</name>
     <message>
+        <source>Press Apply to remove the picon set</source>
+        <translation>Pulsa Aplicar para eliminar el conjunto de picons</translation>
+    </message>
+    <message>
+        <source>Pending picon changes for this set cancelled</source>
+        <translation>Se han cancelado los cambios pendientes de este conjunto de picons</translation>
+    </message>
+    <message>
+        <source>Removing picons…</source>
+        <translation>Eliminando picons…</translation>
+    </message>
+    <message>
         <location filename="../src/app/AppController.cpp" line="617"/>
         <source>Unavailable hardware decoder (%1)</source>
         <translation>Decodificador de hardware no disponible (%1)</translation>
@@ -376,8 +388,8 @@
     </message>
     <message>
         <location filename="../src/app/AppController.cpp" line="3532"/>
-        <source>The selected folder contains no SRP picons</source>
-        <translation>La carpeta seleccionada no contiene picones SRP</translation>
+        <source>The selected folder contains no SRP/SNP picons</source>
+        <translation>La carpeta seleccionada no contiene picones SRP/SNP</translation>
     </message>
     <message>
         <location filename="../src/app/AppController.cpp" line="3554"/>
@@ -1017,6 +1029,22 @@
 <context>
     <name>ChannelListWindow</name>
     <message>
+        <source>Clear</source>
+        <translation>Vaciar</translation>
+    </message>
+    <message>
+        <source>Clear primary picons</source>
+        <translation>Borrar picons principales</translation>
+    </message>
+    <message>
+        <source>Clear secondary picons</source>
+        <translation>Borrar picons secundarios</translation>
+    </message>
+    <message>
+        <source>Apply removes all picons and manual assignments in this set.</source>
+        <translation>Al pulsar Aplicar se eliminan todos los picons y las asignaciones manuales de este conjunto.</translation>
+    </message>
+    <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="27"/>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="374"/>
         <source>Channel Editor</source>
@@ -1024,13 +1052,13 @@
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="107"/>
-        <source>Import primary Enigma2 SRP picon folder</source>
-        <translation>Importar la carpeta principal de picones de Enigma2 SRP</translation>
+        <source>Import primary Enigma2 SRP/SNP picon folder</source>
+        <translation>Importar la carpeta principal de picones de Enigma2 SRP/SNP</translation>
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="108"/>
-        <source>Import secondary Enigma2 SRP picon folder</source>
-        <translation>Importar la carpeta secundaria de picones de Enigma2 SRP</translation>
+        <source>Import secondary Enigma2 SRP/SNP picon folder</source>
+        <translation>Importar la carpeta secundaria de picones de Enigma2 SRP/SNP</translation>
     </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="122"/>

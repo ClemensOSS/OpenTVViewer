@@ -514,6 +514,7 @@ public:
 	Q_INVOKABLE bool setChannelAudioOverride(
 		int visibleRow,
 		const QString& audioTrack);
+	Q_INVOKABLE bool clearPiconSet(const QString& piconSet);
 	Q_INVOKABLE bool importPiconFolder(
 		const QString& piconSet,
 		const QUrl& url);
@@ -614,7 +615,7 @@ private:
 	[[nodiscard]] bool stagedFavourite(const QString& identity) const;
 	void applyTransponderSort();
 	[[nodiscard]] PiconStore *piconStore(const QString& piconSet) const;
-	[[nodiscard]] QHash<QString, QString> *stagedPiconImports(
+	[[nodiscard]] std::optional<QHash<QString, QString>> *stagedPiconImports(
 		const QString& piconSet);
 	[[nodiscard]] QHash<QString, QString> *stagedPiconAssignments(
 		const QString& piconSet);
