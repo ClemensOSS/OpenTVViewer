@@ -1274,9 +1274,9 @@ QString AppController::secondaryPiconDirectory() const
 
 int AppController::primaryPiconCount() const
 {
-	return _channelEditor.primaryPiconImports.isEmpty()
+	return !_channelEditor.primaryPiconImports
 		? _primaryPiconCount
-		: _channelEditor.primaryPiconImports.size();
+		: _channelEditor.primaryPiconImports->size();
 }
 
 int AppController::primaryAssignedPiconCount() const
@@ -1286,9 +1286,9 @@ int AppController::primaryAssignedPiconCount() const
 
 int AppController::secondaryPiconCount() const
 {
-	return _channelEditor.secondaryPiconImports.isEmpty()
+	return !_channelEditor.secondaryPiconImports
 		? _secondaryPiconCount
-		: _channelEditor.secondaryPiconImports.size();
+		: _channelEditor.secondaryPiconImports->size();
 }
 
 int AppController::secondaryAssignedPiconCount() const
@@ -3477,7 +3477,7 @@ PiconStore *AppController::piconStore(const QString& piconSet) const
 	return nullptr;
 }
 
-QHash<QString, QString> *AppController::stagedPiconImports(
+std::optional<QHash<QString, QString>> *AppController::stagedPiconImports(
 	const QString& piconSet)
 {
 	if (piconSet == QStringLiteral("primary"))
@@ -3518,6 +3518,38 @@ const QHash<QString, QUrl>& AppController::resolvedPicons(
 		return _resolvedSecondaryPicons;
 	}
 	return noPicons;
+}
+
+bool AppController::clearPiconSet(const QString& piconSet)
+{
+	auto *imports = stagedPiconImports(piconSet);
+	if (_piconImportActive || !imports)
+	{
+		return false;
+	}
+	if (!_channelListEditing)
+	{
+		beginChannelListEdit();
+	}
+	++_piconResolutionRevision;
+	const auto primary = piconSet == QStringLiteral("primary");
+	if ((primary ? _primaryPiconCount : _secondaryPiconCount) > 0)
+	{
+		imports->emplace();
+	}
+	else
+	{
+		imports->reset();
+	}
+	stagedPiconAssignments(piconSet)->clear();
+	(primary ? _resolvedPrimaryPicons : _resolvedSecondaryPicons).clear();
+	updateChannelListPendingChanges();
+	updateChannelModelPicons();
+	emit piconsChanged();
+	setStatus(imports->has_value()
+		? tr("Press Apply to remove the picon set")
+		: tr("Pending picon changes for this set cancelled"));
+	return true;
 }
 
 bool AppController::importPiconFolder(
@@ -3615,8 +3647,7 @@ bool AppController::importPiconFolder(
 				result.resolvedPicons = store.resolve(
 					channelEntries,
 					result.inspection.files,
-					assignments,
-					false);
+					assignments);
 			}
 			return result;
 		}));
@@ -3806,10 +3837,7 @@ bool AppController::applyChannelListChanges()
 		_channelEditor.originalSubtitlePreferences;
 	const auto channelEntriesChanged =
 		_channelListModel->entries() != _catalog->channels();
-	const auto hadPiconChanges = !_channelEditor.primaryPiconImports.isEmpty()
-		|| !_channelEditor.secondaryPiconImports.isEmpty()
-		|| !_channelEditor.primaryPiconAssignments.isEmpty()
-		|| !_channelEditor.secondaryPiconAssignments.isEmpty();
+	const auto hadPiconChanges = _channelEditor.hasPiconChanges();
 	for (auto iterator = _catalog->audioOverrides().begin();
 		iterator != _catalog->audioOverrides().end();)
 	{
@@ -3890,7 +3918,8 @@ bool AppController::applyChannelListChanges()
 			});
 		_piconImportActive = true;
 		emit piconImportActiveChanged();
-		const auto fileCount = primaryFiles.size() + secondaryFiles.size()
+		const auto fileCount = (primaryFiles ? primaryFiles->size() : 0)
+			+ (secondaryFiles ? secondaryFiles->size() : 0)
 			+ primaryAssignments.size() + secondaryAssignments.size();
 		const auto channelEntries = _channelListModel->entries();
 		watcher->setFuture(QtConcurrent::run(
@@ -3907,7 +3936,7 @@ bool AppController::applyChannelListChanges()
 				PiconApplyResult result;
 				auto applySet = [&result](
 					PiconStore& store,
-					QHash<QString, QString> files,
+					std::optional<QHash<QString, QString>> files,
 					const QHash<QString, QString>& assignments,
 					const QVector<ChannelEntry>& entries,
 					const QString& setName)
@@ -3946,7 +3975,9 @@ bool AppController::applyChannelListChanges()
 				}
 				return result;
 			}));
-		setStatus(tr("Applying %1 picons in the background…").arg(fileCount));
+		setStatus(fileCount == 0
+			? tr("Removing picons…")
+			: tr("Applying %1 picons in the background…").arg(fileCount));
 		return true;
 	}
 	return completeChannelListApply(
@@ -4425,13 +4456,11 @@ void AppController::resolvePicons()
 	_resolvedPrimaryPicons = _primaryPiconStore->resolve(
 		_channelListModel->entries(),
 		_channelEditor.primaryPiconImports,
-		_channelEditor.primaryPiconAssignments,
-		_channelEditor.primaryPiconImports.isEmpty());
+		_channelEditor.primaryPiconAssignments);
 	_resolvedSecondaryPicons = _secondaryPiconStore->resolve(
 		_channelListModel->entries(),
 		_channelEditor.secondaryPiconImports,
-		_channelEditor.secondaryPiconAssignments,
-		_channelEditor.secondaryPiconImports.isEmpty());
+		_channelEditor.secondaryPiconAssignments);
 	_primaryPiconCount = _primaryPiconStore->installedFileCount();
 	_secondaryPiconCount = _secondaryPiconStore->installedFileCount();
 }
@@ -4480,13 +4509,11 @@ void AppController::refreshPiconsInBackground()
 				.primaryPicons = primaryStore.resolve(
 					channelEntries,
 					primaryImports,
-					primaryAssignments,
-					primaryImports.isEmpty()),
+					primaryAssignments),
 				.secondaryPicons = secondaryStore.resolve(
 					channelEntries,
 					secondaryImports,
-					secondaryAssignments,
-					secondaryImports.isEmpty())
+					secondaryAssignments)
 			};
 		}));
 }

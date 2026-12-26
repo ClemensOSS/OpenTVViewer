@@ -337,11 +337,11 @@ QHash<QString, QString> PiconStore::availableFiles() const
 
 QHash<QString, QUrl> PiconStore::resolve(
 	const QVector<ChannelEntry>& entries,
-	const QHash<QString, QString>& stagedImports,
-	const QHash<QString, QString>& stagedAssignments,
-	bool includeInstalledFiles) const
+	const std::optional<QHash<QString, QString>>& replacement,
+	const QHash<QString, QString>& stagedAssignments) const
 {
-	auto filesByNormalizedName = includeInstalledFiles
+	const auto stagedImports = replacement.value_or(QHash<QString, QString> {});
+	auto filesByNormalizedName = !replacement
 		? availableFiles()
 		: QHash<QString, QString> {};
 	for (auto iterator = stagedImports.cbegin();
@@ -416,11 +416,11 @@ QHash<QString, QUrl> PiconStore::resolve(
 
 bool PiconStore::applyChannelChanges(
 	const QVector<ChannelEntry>& entries,
-	QHash<QString, QString> files,
+	std::optional<QHash<QString, QString>> replacement,
 	const QHash<QString, QString>& assignments,
 	QString& error) const
 {
-	const auto replacePack = !files.isEmpty();
+	auto files = std::move(replacement).value_or(QHash<QString, QString> {});
 	for (const auto& entry : entries)
 	{
 		const auto assignment = assignments.constFind(
@@ -447,10 +447,6 @@ bool PiconStore::applyChannelChanges(
 		}
 		files.insert(fileName, assignment.value());
 	}
-	if (files.isEmpty())
-	{
-		return true;
-	}
 	QSet<QString> retainedFileNames;
 	for (auto iterator = files.cbegin();
 		iterator != files.cend();
@@ -458,7 +454,7 @@ bool PiconStore::applyChannelChanges(
 	{
 		retainedFileNames.insert(iterator.key());
 	}
-	return apply(files, error, replacePack, retainedFileNames);
+	return apply(files, error, replacement.has_value(), retainedFileNames);
 }
 
 bool PiconStore::apply(

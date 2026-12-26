@@ -523,6 +523,38 @@ int main(int argumentCount, char *arguments[])
 		piconFileName)).pixelColor(0, 0) == QColor(Qt::yellow));
 	assert(QFile::exists(QDir(controller.primaryPiconDirectory()).filePath(
 		QStringLiteral("1_0_1_9999_1_1_C00000_0_0_0.png"))));
+	assert(!controller.clearPiconSet(QStringLiteral("invalid")));
+	assert(controller.clearPiconSet(QStringLiteral("secondary")));
+	assert(controller.channelListHasPendingChanges());
+	assert(controller.secondaryPiconCount() == 0);
+	assert(controller.secondaryAssignedPiconCount() == 0);
+	assert(model->index(piconRow, 0).data(
+		ChannelListModel::PiconRole).toUrl().isEmpty());
+	assert(QFile::exists(QDir(controller.secondaryPiconDirectory()).filePath(
+		piconFileName)));
+	controller.restoreChannelListChanges();
+	assert(!controller.channelListHasPendingChanges());
+	assert(controller.secondaryPiconCount() == 1);
+	assert(controller.secondaryAssignedPiconCount() == 1);
+	assert(controller.clearPiconSet(QStringLiteral("primary")));
+	assert(controller.applyChannelListChanges());
+	waitForPiconOperation(controller);
+	assert(!controller.channelListHasPendingChanges());
+	assert(controller.primaryPiconCount() == 0);
+	assert(controller.secondaryPiconCount() == 1);
+	assert(QFile::exists(QDir(primaryPiconPackPath).filePath(piconFileName)));
+	assert(QFile::exists(primaryManualPiconPath));
+	{
+		AppController reloaded;
+		assert(reloaded.primaryPiconCount() == 0);
+		assert(reloaded.secondaryAssignedPiconCount() == 1);
+	}
+	assert(controller.importPiconFolder(
+		QStringLiteral("primary"), QUrl::fromLocalFile(primaryPiconPackPath)));
+	assert(!controller.clearPiconSet(QStringLiteral("primary")));
+	waitForPiconOperation(controller);
+	assert(controller.clearPiconSet(QStringLiteral("primary")));
+	assert(!controller.channelListHasPendingChanges());
 	assert(controller.applyPiconDisplaySettings(
 		QStringLiteral("none"),
 		QStringLiteral("none")));

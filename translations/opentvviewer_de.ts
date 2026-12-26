@@ -4,6 +4,18 @@
 <context>
     <name>AppController</name>
     <message>
+        <source>Press Apply to remove the picon set</source>
+        <translation>Zum Entfernen des Picon-Satzes auf „Übernehmen“ klicken</translation>
+    </message>
+    <message>
+        <source>Pending picon changes for this set cancelled</source>
+        <translation>Ausstehende Änderungen an diesem Picon-Satz verworfen</translation>
+    </message>
+    <message>
+        <source>Removing picons…</source>
+        <translation>Picons werden entfernt…</translation>
+    </message>
+    <message>
         <location filename="../src/app/AppController.cpp" line="617"/>
         <source>Unavailable hardware decoder (%1)</source>
         <translation>Nicht verfügbarer Hardware-Decoder (%1)</translation>
@@ -1016,6 +1028,22 @@
 </context>
 <context>
     <name>ChannelListWindow</name>
+    <message>
+        <source>Clear</source>
+        <translation>Leeren</translation>
+    </message>
+    <message>
+        <source>Clear primary picons</source>
+        <translation>Primäre Picons entfernen</translation>
+    </message>
+    <message>
+        <source>Clear secondary picons</source>
+        <translation>Sekundäre Picons entfernen</translation>
+    </message>
+    <message>
+        <source>Apply removes all picons and manual assignments in this set.</source>
+        <translation>„Übernehmen“ entfernt alle Picons und manuellen Zuordnungen dieses Satzes.</translation>
+    </message>
     <message>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="27"/>
         <location filename="../src/viewer/qml/ChannelListWindow.qml" line="374"/>
