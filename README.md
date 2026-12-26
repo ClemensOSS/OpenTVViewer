@@ -205,7 +205,7 @@ Install the [Debian dependencies above](#build-from-source) first. On Debian 13
 the Release binaries, you can rerun just the packaging command.
 
 ```sh
-sudo apt install binutils ca-certificates curl file qt6-declarative-dev-tools
+sudo apt install binutils ca-certificates curl file qt6-declarative-dev-tools qt6-xdgdesktopportal-platformtheme
 cmake -S . -B build/appimage -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build build/appimage --parallel
 bash packaging/appimage/build-appimage.sh build/appimage "$(mktemp -d)"
@@ -218,6 +218,8 @@ and runtime. No system-wide installation is needed. If you supply your own
 `linuxdeploy` on `PATH`, install both plugins alongside it.
 
 Run `./OpenTVViewer-x86_64.AppImage` from the current directory to start the viewer.
+The AppImage uses the desktop portal for file and folder selection when available.
+Qt provides a built-in picker on systems without a portal.
 
 ## Redistribution
 

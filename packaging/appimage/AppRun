@@ -3,6 +3,11 @@ set -eu
 
 appDirectory=${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
 
+# linuxdeploy's Qt hook selects gtk2 on GNOME and XFCE, even for Qt 6.
+case "${QT_QPA_PLATFORMTHEME:-}" in
+	""|gtk2) export QT_QPA_PLATFORMTHEME=xdgdesktopportal ;;
+esac
+
 gstreamerPluginDirectory="$appDirectory/usr/lib/gstreamer-1.0"
 gstreamerScanner="$appDirectory/usr/libexec/gstreamer-1.0/gst-plugin-scanner"
 

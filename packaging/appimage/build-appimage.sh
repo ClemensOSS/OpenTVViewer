@@ -44,6 +44,13 @@ then
 	exit 1
 fi
 
+portalPlugin="$qtPluginDirectory/platformthemes/libqxdgdesktopportal.so"
+if [[ ! -f "$portalPlugin" ]]
+then
+	echo "Install qt6-xdgdesktopportal-platformtheme to bundle desktop file pickers" >&2
+	exit 1
+fi
+
 waylandPlatformPluginNames=()
 for pluginName in libqwayland.so libqwayland-egl.so libqwayland-generic.so
 do
@@ -74,6 +81,9 @@ done
 
 bundledSourceManifest=$(mktemp)
 trap 'rm -f -- "$bundledSourceManifest"' EXIT
+
+install -Dm755 "$portalPlugin" "$appDirectory/usr/plugins/platformthemes/libqxdgdesktopportal.so"
+printf '%s\n' "$portalPlugin" >> "$bundledSourceManifest"
 
 gstreamerElements=(
 	appsrc
