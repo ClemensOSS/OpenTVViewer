@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(OpenTVViewer VERSION 0.5.4 LANGUAGES C CXX)
+project(OpenTVViewer VERSION 0.5.5 LANGUAGES C CXX)
 add_compile_definitions(OPENTV_VERSION="${PROJECT_VERSION}")
 
 include(CTest)

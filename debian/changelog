@@ -1,3 +1,13 @@
+opentvviewer (0.5.5) trixie; urgency=medium
+
+  * Match Enigma2 picons by service reference first, then by service name.
+  * Allow clearing either picon set in Channel Editor with Apply and Restore.
+  * Show duplicate channel names without overlapping the channel icons.
+  * Allow selecting the current folder in the built-in folder picker.
+  * Use desktop file and folder pickers in the AppImage when available.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Sat, 26 Dec 2026 19:39:40 +0100
+
 opentvviewer (0.5.4) trixie; urgency=medium
 
   * Build and publish Ubuntu 26.04 LTS packages in the Resolute APT suite.
