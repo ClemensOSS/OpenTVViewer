@@ -7,12 +7,12 @@ sourceDirectory="$workDirectory/opentvviewer"
 mkdir "$sourceDirectory"
 git -c safe.directory="$PWD" archive HEAD | tar -x -C "$sourceDirectory"
 
-version=$(dpkg-parsechangelog -l"$sourceDirectory/debian/changelog" -S Version)
-if [[ ${GITHUB_REF_TYPE:-} == tag && ${GITHUB_REF_NAME:-} != "v$version" ]]
+if [[ ${GITHUB_REF_TYPE:-} == tag ]]
 then
-	echo "Expected tag v$version for this Debian changelog" >&2
-	exit 1
+	commitDate=$(git -c safe.directory="$PWD" log -1 --format=%cD)
+	(cd "$sourceDirectory" && bash packaging/debian/set-release-version.sh "$GITHUB_REF_NAME" "$commitDate")
 fi
+version=$(dpkg-parsechangelog -l"$sourceDirectory/debian/changelog" -S Version)
 grep -Fxq "project(OpenTVViewer VERSION $version LANGUAGES C CXX)" "$sourceDirectory/CMakeLists.txt"
 
 suite=${DEBIAN_SUITE:-trixie}

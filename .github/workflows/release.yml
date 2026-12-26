@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: release-main
+
+jobs:
+  release:
+    name: Tag main and start publication
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Token-created tags do not trigger push workflows. Dispatch on the
+      # tag so the APT deploy key remains restricted to version tags.
+      - name: Start Debian and Ubuntu on the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(bash packaging/debian/release-tag.sh)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::error::$tag already has a release. Merge changes into main first."
+            exit 1
+          fi
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git push origin "HEAD:refs/tags/$tag"
+          fi
+          gh workflow run debian.yml --ref "$tag" -f publish=true
+          echo "Follow **Debian and Ubuntu** for $tag in [Actions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/debian.yml)." >> "$GITHUB_STEP_SUMMARY"

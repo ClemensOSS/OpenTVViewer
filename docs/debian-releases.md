@@ -1,8 +1,7 @@
 # Debian and Ubuntu releases
 
 The [Debian and Ubuntu workflow](https://github.com/ClemensOSS/OpenTVViewer/actions/workflows/debian.yml)
-runs for pull requests, pushes to `main`, version tags starting with `v` and
-manual runs. It builds separate amd64 packages in Debian 13 (Trixie),
+runs for pull requests, pushes to `main`, manual builds and releases. It builds separate amd64 packages in Debian 13 (Trixie),
 Debian unstable (Sid) and Ubuntu 26.04 LTS (Resolute) containers from the
 same commit. The package build runs CTest, including the offscreen viewer test.
 Tests that require a graphics device or an interactive display can skip.
@@ -23,7 +22,7 @@ The experimental `opentvviewer-resolute-amd64` artifact uses the version suffix
 `+resolute1` and the Ubuntu libplacebo copyright record. CI installs the
 package with APT and checks a signed test repository. On a release tag, the
 publisher adds successful Ubuntu builds to the separate `resolute` suite of
-the ClemensOSS archive. The GitHub draft still contains Trixie packages.
+the ClemensOSS archive. The GitHub release contains the Trixie packages.
 A failed Ubuntu build leaves the other suites available for publication.
 
 Ubuntu 24.04 LTS (Noble) ships libplacebo 6.338.2 and Qt 6.4.2.
@@ -58,27 +57,31 @@ decoding and DVB reception.
 
 ## Create a release
 
-1. Set the same new version in `CMakeLists.txt` and `debian/changelog`. Use a
-   new version for each changed package, since APT compares version numbers.
-2. Check the Debian and Ubuntu builds of `main` and review the exact files to publish.
-3. Tag the tested commit from an up-to-date checkout of `main`.
+In **Actions → [Release](https://github.com/ClemensOSS/OpenTVViewer/actions/workflows/release.yml) → Run workflow**,
+leave `main` selected and click **Run workflow**. The CLI equivalent is
+`gh workflow run release.yml --ref main`.
 
-```sh
-version=$(dpkg-parsechangelog -S Version)
-git tag -a "v$version" -m "OpenTVViewer $version"
-git push origin "refs/tags/v$version"
-```
+The workflow tags the selected tip of `main` and starts **Debian and Ubuntu**
+on that tag. Follow this second run for build and publication status.
+Once Trixie passes, GitHub publishes the release with generated notes and
+marks it Latest. The APT job then publishes to the
+[ClemensOSS archive](https://github.com/ClemensOSS/apt). Review the changes
+before starting Release. There is no draft review step.
 
-The version tag must match the changelog. A successful tag build creates a
-**draft** GitHub release. The tag also publishes the tested binary and its
-matching source to the public [ClemensOSS APT archive](https://github.com/ClemensOSS/apt).
-**Pushing a version tag makes that source snapshot public even while the
-GitHub release is a draft.** Review the source archive before tagging.
-A push to main or a manual build only produces a temporary test artifact.
+The default version is the next patch after the highest `vX.Y.Z` tag.
+For a larger jump, merge a higher matching version in `CMakeLists.txt` and
+`debian/changelog` first. Automatic bumps update those files in the exported
+package source only. The tag points directly to the original commit, so
+GitHub's automatic source archives retain the committed version. Use the
+attached Debian source for the versioned build.
+
+If dispatch fails after tagging, running Release again on the same commit
+reuses the tag. For failures in **Debian and Ubuntu**, rerun failed jobs
+there. A tag push alone does not start publication.
 
 ## Publishing to Trixie, Sid and Resolute
 
-Trixie is the required build and supplies the draft release assets.
+Trixie is the required build and supplies the GitHub release assets.
 The Sid build appends `+sid1` to the Debian version and includes the Sid
 libplacebo copyright record. If Sid fails during an unstable transition,
 the workflow can still publish Trixie. Check the Sid job separately.
